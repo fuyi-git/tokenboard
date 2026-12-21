@@ -71,7 +71,7 @@ const STUB = [
   '      if(!box){',
   '        var A0=S.stats.all;',
   '        if(A0&&days>=A0.allDays)box=A0;',
-  '        else return Promise.resolve(no("快照只烘了 1/3/7/30 天和全部；这段区间要连服务看"));',
+  '        else return Promise.resolve(no("快照只烘了 当天/7 天/30 天；自定义区间请连服务看"));',
   '      }',
   '      var sk=(s&&s[1])||"all";',
   '      if(!box[sk]) return Promise.resolve(no("快照里没有来源 "+sk+" 的分档；请连服务查看"));',

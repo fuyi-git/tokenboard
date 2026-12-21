@@ -798,6 +798,13 @@ html[data-skin="sg-dark"] .b5-srow:not(.rest):hover{background:linear-gradient(9
 html[data-skin="sg-dark"] .b5-more,
 html[data-skin="sg-dark"] .bt-more{background:rgba(18,32,52,.7);border-color:rgba(255,255,255,.12)}
 
+/* 顶栏：皮肤切换图标按钮 / 自定义日期弹窗 */
+.seg button.ic{width:28px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.seg button.ic svg{width:14px;height:14px;display:block}
+.dp-modal{width:min(460px,94vw)}
+.dp-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dp-row label{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--sub);white-space:nowrap}
+.dp-row .datepick{height:32px}
 </style>
 </head>
 <body>
@@ -811,22 +818,15 @@ html[data-skin="sg-dark"] .bt-more{background:rgba(18,32,52,.7);border-color:rgb
   <!-- 区间状态文字（近 N 天 + 日期）已挪进主卡当第一行，这行只剩筛选控件，靠右。 -->
   <div class="page-h" style="justify-content:flex-end">
     <div class="ctrls">
-      <div class="seg" id="srcPick">
-        <button class="on" data-src="all">全部</button>
-      </div>
       <div class="seg" id="dayPick">
-        <button data-d="1">1 天</button>
-        <button data-d="3">3 天</button>
+        <button data-d="1" title="只看今天，并直接打开每日详情">当天</button>
         <button data-d="7">7 天</button>
         <button class="on" data-d="30">30 天</button>
-        <button data-d="all" title="库里第一条到今天的全部日期">全部</button>
+        <button data-d="custom" title="弹出日期选择">自定义</button>
       </div>
-      <input type="date" id="dStart" class="datepick" title="起始日期">
-      <span class="dpsep">→</span>
-      <input type="date" id="dEnd" class="datepick" title="结束日期">
       <button class="tb-btn" id="syncBtn" title="扫描本机所有 harness 的新用量，再刷新">同步</button>
       <button class="tb-btn" id="setBtn" title="扫描路径设置">设置</button>
-      <div class="seg" id="skinSeg" title="切换浅色/深色（记住选择）"><button class="on" data-skin="sg-bento">浅色</button><button data-skin="sg-dark">深色</button></div>
+      <div class="seg" id="skinSeg" title="切换浅色/深色（记住选择）"><button class="on ic" data-skin="sg-bento" title="浅色" aria-label="浅色"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></svg></button><button class="ic" data-skin="sg-dark" title="深色" aria-label="深色"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button></div>
     </div>
   </div>
 
@@ -883,7 +883,6 @@ html[data-skin="sg-dark"] .bt-more{background:rgba(18,32,52,.7);border-color:rgb
 <div class="statusbar">
   <span>统计 <b id="stDays">—</b> 天</span>
   <span class="opt">模型 <b id="stModels">—</b></span>
-  <span class="opt">来源 <b id="stSrc">全部</b></span>
   <span class="opt">数据截至 <b id="genAt">—</b></span>
   <span class="sp"></span>
   <span id="stSync"></span>
@@ -1031,6 +1030,29 @@ html[data-skin="sg-dark"] .bt-more{background:rgba(18,32,52,.7);border-color:rgb
     <button class="btn sm primary" id="setSave">保存并同步</button>
   </div>
 </div>
+<div class="mscrim" id="dpScrim"></div>
+<div class="modal dp-modal" id="dpModal" role="dialog" aria-label="自定义日期">
+  <div class="modal-h">
+    <div style="flex:1;min-width:0">
+      <div class="modal-t">自定义日期</div>
+      <div class="modal-s">选择起止日期（含首尾两天）</div>
+    </div>
+    <button class="x" id="dpClose" title="关闭（Esc）">×</button>
+  </div>
+  <div class="modal-b">
+    <div class="dp-row">
+      <label><span>开始</span><input type="date" id="dpStart" class="datepick" title="起始日期"></label>
+      <span class="dpsep">→</span>
+      <label><span>结束</span><input type="date" id="dpEnd" class="datepick" title="结束日期"></label>
+    </div>
+    <div class="msg" id="dpMsg" style="margin-top:10px"></div>
+  </div>
+  <div class="savebar" style="padding:0 22px 18px;margin:0">
+    <span style="flex:1"></span>
+    <button class="btn sm" id="dpCancel">取消</button>
+    <button class="btn sm primary" id="dpOk">应用</button>
+  </div>
+</div>
 <aside class="drw" id="drw">
   <div class="drw-h">
     <div class="drw-t" id="drwTitle"></div>
@@ -1059,16 +1081,7 @@ async function loadMeta(){
     var j=await (await fetch(API+'/api/health')).json();
     if(j.first){var d=new Date(j.first);d.setHours(0,0,0,0);DATA_MIN=d;}
     if(j.lastSync)LASTSYNC=j.lastSync; else if(j.last)LASTSYNC=j.last;
-    // 来源按钮按后端实际扫到的源生成（有多少源就有多少个筛选）
-    if(j.sources&&j.sources.length){
-      var box=document.getElementById('srcPick');
-      if(box){
-        box.innerHTML='<button class="on" data-src="all">全部</button>'+j.sources.map(function(s){
-          return '<button data-src="'+s.src+'">'+esc(srcLabel(s.src))+'</button>';
-        }).join('');
-        bindSrc();
-      }
-    }
+    // 来源不区分：所有来源合并看，顶栏不再给来源筛选
   }catch(e){}
   var t=new Date();t.setHours(0,0,0,0);DATA_MAX=t;
 }
@@ -1442,11 +1455,11 @@ function renderB5Stack(A){
   }
   var labEl=document.getElementById('b5StackLab');
   var near=!state.range && state.days!=='all';
-  if(labEl) labEl.textContent='模型构成 · '+(near?('近 '+n+' 天'):('区间 '+n+' 天'));
+  if(labEl) labEl.textContent='模型构成 · '+(n===1?'当天':near?('近 '+n+' 天'):('区间 '+n+' 天'));
   var sm=document.getElementById('b5StackMeta');
   if(sm){
     var top5=0; ctx.top.forEach(function(m){top5+=m.tok||0});
-    sm.innerHTML='<span>'+(near?('近 '+n+' 天合计'):'区间合计')+' '+fmt(tot)+'</span><span class="sep"></span><span>前 5 占 '+(tot?top5/tot*100:0).toFixed(1)+'%</span>';
+    sm.innerHTML='<span>'+(n===1?'当天合计':near?('近 '+n+' 天合计'):'区间合计')+' '+fmt(tot)+'</span><span class="sep"></span><span>前 5 占 '+(tot?top5/tot*100:0).toFixed(1)+'%</span>';
   }
   // 底部「当天构成」在 renderDayCard 里跟 D 一起画
   renderB5Foot();
@@ -1625,10 +1638,11 @@ function renderAll(){
     ? '自定义 '+first+' – '+lastK+'（共 '+A.keys.length+' 天）'
     : state.days==='all'
       ? '全部 '+first+' – '+lastK+'（共 '+A.keys.length+' 天）'
-      : '近 '+state.days+' 天（'+first+' – '+lastK+'）';
+      : state.days===1
+        ? '当天（'+first+'）'
+        : '近 '+state.days+' 天（'+first+' – '+lastK+'）';
   document.getElementById('stDays').textContent=A.keys.length;
   document.getElementById('stModels').textContent=usedCount;
-  document.getElementById('stSrc').textContent=(state.src==='all'?'全部':srcLabel(state.src));
   renderGenAt();
 }
 
@@ -2072,54 +2086,60 @@ document.getElementById('mExpand').addEventListener('click',function(){
   state.expand=!state.expand;renderModels();
 });
 
-var dStart=document.getElementById('dStart'), dEnd=document.getElementById('dEnd');
+// ── 日期区间：当天 / 7 天 / 30 天 / 自定义 ─────────────────
+// 「当天」= 区间切成今天，并直接打开每日详情；「自定义」弹窗选起止日期（不在顶栏外露输入框）。
+var dpModal=document.getElementById('dpModal'), dpScrim=document.getElementById('dpScrim'),
+    dpStart=document.getElementById('dpStart'), dpEnd=document.getElementById('dpEnd'),
+    dpMsg=document.getElementById('dpMsg'), dpOpen=false;
 function syncDateBounds(){
   var mn=dk(DATA_MIN), mx=dk(DATA_MAX);
-  dStart.min=mn; dStart.max=mx;
-  dEnd.min=mn;   dEnd.max=mx;
+  if(dpStart){dpStart.min=mn;dpStart.max=mx;}
+  if(dpEnd){dpEnd.min=mn;dpEnd.max=mx;}
 }
-function applyCustom(){
-  var sv=dStart.value, ev=dEnd.value;
-  document.querySelectorAll('[data-d]').forEach(function(x){x.classList.remove('on')});
-  detailCache={};
-  if(!sv&&!ev){
-    state.range=null;
-    var cur=document.querySelector('[data-d="'+state.days+'"]');
-    if(cur)cur.classList.add('on');
-    draw();return;
+function dpMsgSet(t){ if(dpMsg) dpMsg.textContent=t||''; }
+function openDp(){
+  if(!dpModal) return;
+  dpMsgSet('');
+  if(state.range){
+    dpStart.value=dk(new Date(state.range.from));
+    dpEnd.value=dk(new Date(state.range.to-864e5));
   }
+  dpOpen=true; dpModal.classList.add('on'); dpScrim.classList.add('on');
+}
+function closeDp(){ dpOpen=false; if(dpModal)dpModal.classList.remove('on'); if(dpScrim)dpScrim.classList.remove('on'); }
+function setDayOn(v){
+  document.querySelectorAll('#dayPick [data-d]').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-d')===v)});
+}
+function applyCustomRange(){
+  var sv=dpStart.value, ev=dpEnd.value;
+  if(!sv&&!ev){ state.range=null; detailCache={}; setDayOn('custom'); closeDp(); draw(); return; }
   var s = sv? new Date(sv+'T00:00:00').getTime() : DATA_MIN.getTime();
   var e = ev? new Date(ev+'T00:00:00').getTime()+864e5 : (DATA_MAX.getTime()+864e5);
   var lo=Math.min(s,e), hi=Math.max(s,e);
-  state.range={from:Math.max(lo,DATA_MIN.getTime()),to:Math.min(hi,DATA_MAX.getTime()+864e5)};
-  if(state.range.to<=state.range.from)state.range=null;
-  draw();
+  var rg={from:Math.max(lo,DATA_MIN.getTime()),to:Math.min(hi,DATA_MAX.getTime()+864e5)};
+  if(rg.to<=rg.from){ dpMsgSet('结束日期要晚于开始日期'); return; }
+  state.range=rg; detailCache={}; setDayOn('custom'); closeDp(); draw();
 }
-dStart.addEventListener('change',applyCustom);
-dEnd.addEventListener('change',applyCustom);
-
-document.querySelectorAll('[data-d]').forEach(function(b){
+if(dpModal){
+  document.getElementById('dpClose').addEventListener('click',closeDp);
+  document.getElementById('dpCancel').addEventListener('click',closeDp);
+  document.getElementById('dpOk').addEventListener('click',applyCustomRange);
+  dpScrim.addEventListener('click',closeDp);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && dpOpen) closeDp(); });
+}
+document.querySelectorAll('#dayPick [data-d]').forEach(function(b){
   b.addEventListener('click',function(){
-    document.querySelectorAll('[data-d]').forEach(function(x){x.classList.remove('on')});
-    b.classList.add('on');
-    // 「全部」不是天数，别被 + 转成 NaN
     var dv=b.getAttribute('data-d');
-    state.days=dv==='all'?'all':+dv;
+    if(dv==='custom'){ openDp(); return; }
+    setDayOn(dv);
+    state.days=+dv;
     state.range=null;
     detailCache={};
-    dStart.value=''; dEnd.value='';
-    draw();
-  });
-});
-function bindSrc(){
-  document.querySelectorAll('[data-src]').forEach(function(b){
-    b.addEventListener('click',function(){
-      document.querySelectorAll('[data-src]').forEach(function(x){x.classList.remove('on')});
-      b.classList.add('on');state.src=b.getAttribute('data-src');detailCache={};draw();
+    draw().then(function(){
+      if(dv==='1'){ DAYSTATE.day=dk(new Date()); openDaily(); }
     });
   });
-}
-bindSrc();
+});
 // 皮肤系统（2026-12-21）：两套 —— 浅色=便当格（方案5，默认）/ 深色=暗玻璃（方案2）。
 // 顶栏「浅色 / 深色」两段 tab 直接切换；选择记在 localStorage 'gw-skin'，下次打开保持。
 // data-theme 同步（浅→light，深→dark），让 _shared.css 的零件跟随。
@@ -2149,7 +2169,7 @@ function applySkin(id){
 
 // 页脚标出「实际连的地址 + 页面版本」。排查「改了不生效」这类问题时，
 // 看一眼页脚就知道对面跑的是哪个端口、哪一版，不用猜。
-var PAGE_VER='1222g';
+var PAGE_VER='1222h';
 (function(){var e=document.getElementById('pageVer');
   if(e)e.textContent=(location.host||'127.0.0.1:3081')+' · v'+PAGE_VER;})();
 
