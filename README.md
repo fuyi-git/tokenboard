@@ -1,0 +1,122 @@
+# tokenboard · 本地 Token 用量看板
+
+单机跑的看板：把你本机几个 AI harness（WorkBuddy / dsh / Codex）的 token 用量扫进一个本地
+SQLite，用一页便当格看板展示区间用量、缓存命中、日活热力、模型构成和单日体检。
+零 npm 依赖，数据不出本机，不上传任何地方。
+
+## 先跑起来（Windows 命令提示符 / PowerShell / macOS / Linux 都可以）
+
+1. **Node 22.5 或更高**（`node -v` 检查）。依赖 Node 内置的 `node:sqlite`，低版本会直接报错。
+2. 在本目录执行 `node server.mjs`，或 `npm start`。默认地址 <http://127.0.0.1:3081>。
+3. 页面打开会自动扫一次本机。没有数据时头号卡会提示「还没有数据」，点「打开设置」检查来源。
+
+**想先看有数据的样子**：`node demo.mjs` 会生成一份**合成示例数据**（假会话、假路径，存在
+`.demo/`，不动真实库），在 <http://127.0.0.1:3092> 起一个实例并打开页面。`node demo.mjs --keep`
+只生成数据不起服务；`TB_PORT=3100 node demo.mjs` 换端口。
+
+Windows 想要保活（挂了 5 秒自动重启、日志超 5MB 轮转）：双击 `start-tokenboard.cmd`；
+端口读 `config.json` 的 `listen.port`（或环境变量 `TB_PORT`），判活用 `/api/health`。
+
+## 首次使用
+
+1. 没有 `config.json` 也能跑：会按 `config.example.json` 的默认配置来（启用 `wb`、`dsh`、`codex`
+   三个已验证来源，路径取各自的默认目录）。
+2. 打开页面 → 右上角「设置」→「检查本机已知来源」：只检查 6 个已知来源的默认目录在不在、
+   里面有多少文件，不做全盘扫描。也可在来源卡片里手填实际路径（支持 `~` 与相对项目根的路径）。
+3. 保存后会立即按新路径同步一次。被取消勾选的来源，其历史行会一并从库里清掉。
+
+配置写在 `config.json`（首次保存设置时生成；`config.example.json` 是可改的模板）。
+
+## 扫描哪些来源（config.json → `scanners`）
+
+| 名字 | 默认目录 | src | 验证程度 / 已知限制 |
+|---|---|---|---|
+| `wb` | `~/.workbuddy/projects` + `projects-remote` | `wb` | 已验证。逐请求 jsonl；`remote` 扁平格式只有会话级汇总。`status` 字段在源记录里叫 `completed / incomplete`，没有时记空 |
+| `dsh` | `~/.dsh/storages/session_projcache/sessions` | `gw` | 已验证。每会话一个 json 的**会话级**汇总，时间是会话创建时刻，没有逐请求/逐小时明细；无请求状态字段 |
+| `codex` | `~/.codex`（`sessions/` rollout + `state_5.sqlite`） | `codex` | 已验证。只认 `token_usage_record`；一个文件里没有它才退回 `token_count`；`threads` 表只在 rollout 完全无记录时兜底 |
+| `codebuddy` | `~/.codebuddy/projects` | `codebuddy` | **未验证**：按同源 jsonl 结构写好，本机从未见过带 usage 的记录 |
+| `openmausbot` | `~/.openmausbot/usage` | `openmausbot` | **未验证**：只读 turn 级文件（`spans/` 无 token 拆分，排除） |
+| `wb-orca` | `~/.wb-orca/projects` | `wb-orca` | **未验证**：同源 jsonl 结构，未见 usage |
+
+默认只启用前三个已验证来源（见 `config.example.json`）；未验证的三个在设置里标「未验证」，
+由你自行勾选。加新源：在 `scanners/` 写一个 `export function scan(db, opts)`，返回
+`{scanner, added, ...}`，再把名字加进 `config.json` 的 `scanners` 数组和 `settings.mjs` 的 `CATALOG`。
+
+**关于「失败」数字**：只有源记录里确实带了请求结果的来源（目前是 `wb`）才会计入失败数；
+没有该字段的来源记为空，抽屉里显示「—」而不是绿色的「0 失败」——不知道的事不装成知道。
+
+**会话标题**：每日详情里的会话标题来自 WorkBuddy 的 `~/.workbuddy/workbuddy.db` 的 `sessions` 表
+（只读打开）。文件不存在或没有这张表就显示「未命名会话」，不影响其它字段。
+
+## 模型别名（config.json → `modelAliases`）
+
+聚合时把别名归到主名；库里 `model` 列保留原名（原始记录不改，可追溯）：
+
+```
+deepseek-flash              → deepseek-v4.1-flash
+deepseek-v4.1-flash-1214    → deepseek-v4.1-flash
+deepseek-v4.1-flash@no-think → deepseek-v4.1-flash
+```
+
+聚合在 `stats.mjs` 的 `aggregate(rows, from, to, {aliases})` 里做；`/api/model` 也按别名筛，
+并且**大小写不敏感**（`minimax-m4` 与 `MiniMax-M4` 合并算一个模型，和前端同一口径）。
+
+## 接口
+
+所有接口只绑 `127.0.0.1`。`GET` 无副作用；`POST` 必须是 `application/json` 且 `Origin` 缺省或与
+`Host` 同源，否则 403 / 415。JSON 聚合结果缓存 10 分钟（`/api/stats` 与 `/api/model`），同步完成后清空。
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/` | 看板页（`www/index.html`） |
+| GET | `/api/health` | 行数、首末时间、各来源、上次同步时间、启用的 scanner、版本 |
+| GET | `/api/stats?from&to&src` | 区间聚合。`from`/`to` 为毫秒时间戳数字（非法回 400），区间上限 400 天（超了回 400），`src` 缺省 `all` |
+| GET | `/api/model?model=...&from&to&src` | 单模型详情（按别名归一并按小写匹配） |
+| GET | `/api/day?day=YYYY-MM-DD&src=` | 单日体检（严格校验真实日期，`2026-02-31` 回 400） |
+| GET | `/api/config` | 前端用的模型配置（独立版返回空壳 `{channels:[],models:[]}`） |
+| GET | `/api/settings` | 读配置（scanners / scanPaths / catalog） |
+| POST | `/api/settings` | 写配置。部分合并：body 里出现的 `scanPaths` 来源才更新；不存在的路径忽略并回 warnings；停用的来源历史行一并清掉（返回 `purged`） |
+| POST | `/api/sync` | 立即扫描。返回 `{ok, partial, failed, totalAdded, ms, results}`；有来源失败时 `ok:false, partial:true` |
+| POST | `/api/discover` | 检查 6 个已知来源默认目录是否存在（单飞，60 秒超时） |
+| GET | `/snapshot` | 静态快照（同一份也写在库目录下的 `看板快照.html`，双击可看） |
+
+没有 SSE / 实时推送：页面靠「同步」按钮或打开时自动补扫；上一次同步时间来自 `/api/health` 的
+`lastSync`，超过 10 分钟会在「数据截至」后追注「N 分钟前」。
+
+## 目录
+
+```
+tokenboard/
+  server.mjs        HTTP + 每日定时 + 本机同源闸
+  sync.mjs          扫描编排（worker 线程里跑，失败可见）
+  worker.mjs        同步 worker 入口
+  stats.mjs         聚合（别名归并、400 天上限、日活矩阵、rated 计数）
+  db.mjs            SQLite 数据层（req / meta / ingest_state）
+  settings.mjs      设置读取/合并/校验/CATALOG
+  snapshot.mjs      静态快照（路径跟 config.db 走）
+  discover.mjs      已知来源默认目录检查（+ discover-worker.mjs）
+  demo.mjs          合成示例数据 + 起演示实例
+  port.mjs          给 start-tokenboard.cmd 用的端口读取/健康探测
+  scanners/         各 harness 适配器（wb / dsh / codex / codebuddy / openmausbot / wb-orca）
+  www/              index.html（唯一产品页）+ _shared.css + _shared.js
+  config.example.json   配置模板
+  config.json           本机配置（首次保存设置时生成；不进版本库）
+  data/             首次运行自动生成：tokenboard.db（+ -wal/-shm）与 看板快照.html
+  logs/             仅 start-tokenboard.cmd 写 svc.log
+```
+
+前端页面与静态快照里的 `_shared.js` 只提供格式化、模型列表归并等小工具（页面本身不依赖
+外网资源；字体用系统字体）。
+
+## 已知限制
+
+- `/api/stats` 是同步聚合（`node:sqlite` 同步 API），大区间冷算要 1–3 秒；期间其它请求会排队。
+- 「全部」区间超过 400 天时只算前 400 天，接口带 `truncated:true`，页面会给出提示。
+- 会话/轮次数按来源各自口径累计：`wb` 是逐请求，`dsh` 是整会话，跨来源的会话数**不是**去重加总。
+- 静态快照只烘 1/3/7/30 天与「全部」五档，其余区间和每日弹窗要连服务看。
+- 不采集也不展示失败请求体、提示词内容或任何会话正文；库里只有用量数字、模型名、会话/轮次 id
+  和来源文件路径（`src_file`）。
+
+## 许可
+
+MIT，见 `LICENSE`。

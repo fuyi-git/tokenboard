@@ -1,0 +1,35 @@
+{
+  "name": "tokenboard",
+  "version": "1.0.0",
+  "description": "单机 · 跨 harness 的本地 Token 用量看板（零 npm 依赖，数据不出本机）",
+  "type": "module",
+  "private": false,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "demo": "node demo.mjs"
+  },
+  "files": [
+    "server.mjs",
+    "sync.mjs",
+    "worker.mjs",
+    "aggregate-worker.mjs",
+    "stats.mjs",
+    "db.mjs",
+    "settings.mjs",
+    "snapshot.mjs",
+    "discover.mjs",
+    "discover-worker.mjs",
+    "scanners/",
+    "www/",
+    "config.example.json",
+    "start-tokenboard.cmd",
+    "README.md",
+    "LICENSE",
+    "demo.mjs",
+    "port.mjs"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "listen": {
+    "host": "127.0.0.1",
+    "port": 3081
+  },
+  "db": "data/tokenboard.db",
+  "dayRoll": "01:00",
+  "syncOnStart": true,
+  "scanners": [
+    "wb",
+    "dsh",
+    "codex"
+  ],
+  "modelAliases": {
+    "deepseek-flash": "deepseek-v4.1-flash",
+    "deepseek-v4.1-flash-1214": "deepseek-v4.1-flash",
+    "deepseek-v4.1-flash@no-think": "deepseek-v4.1-flash"
+  },
+  "scanPaths": {}
+}

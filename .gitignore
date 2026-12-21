@@ -1,0 +1,16 @@
+# 运行期产物：绝不入库（库里有本机真实用量与绝对路径）
+data/
+logs/
+config.json
+config.json.bak
+.demo/
+
+# 审查输出与临时文件
+_review/
+*.tmp
+*.log
+
+# 依赖与系统
+node_modules/
+.DS_Store
+Thumbs.db
