@@ -992,7 +992,7 @@ html[data-skin="sg-dark"] .bt-more{background:rgba(18,32,52,.7);border-color:rgb
         <!-- 8 · 模型构成 · 近 30 天堆叠 -->
         <section class="b5 b5-stack" id="b5Stack">
           <div class="b5-thead">
-            <span class="b5-lab">模型构成 · 近 30 天</span>
+            <span class="b5-lab" id="b5StackLab">模型构成 · 近 30 天</span>
             <span class="b5-tright" id="b5StackMeta"></span>
           </div>
           <div class="b5-mleg" id="b5Leg"></div>
@@ -1404,6 +1404,9 @@ function renderB5Stack(A){
   }
   leg.innerHTML=legHtml;
 
+  // 「全部」时会有 100+ 天：固定 gap 会把柱子挤成 0 宽（整块图空白），按天数自适应间距
+  var pl=document.getElementById('b5Plot');
+  if(pl) pl.style.gap = n > 90 ? '0.5px' : n > 55 ? '1px' : n > 35 ? '2px' : '3.5px';
   var selIx=keys.indexOf(DAYSTATE.day);
   var plot='';
   keys.forEach(function(k,ix){
@@ -1420,9 +1423,8 @@ function renderB5Stack(A){
     plot+='<div class="b5-mslot'+(ix===selIx?' sel':'')+'" title="'+k+' · '+fmt(t)+'">'+
       '<div class="b5-mbar" style="height:'+(t/max*100).toFixed(2)+'%">'+segs+'</div></div>';
   });
-  var pl=document.getElementById('b5Plot');
-  pl.innerHTML=plot;
-  pl.onclick=function(e){
+  if(pl) pl.innerHTML=plot;
+  if(pl) pl.onclick=function(e){
     var t=e.target&&e.target.closest?e.target.closest('.b5-mslot'):null;
     if(!t||!t.getAttribute('title')) return;
     var d=(t.getAttribute('title')||'').split(' · ')[0];
@@ -1438,10 +1440,13 @@ function renderB5Stack(A){
       return '<span'+(isSel?' class="now"':'')+'>'+k.slice(5).replace('-','/')+(isSel?' 选中':'')+'</span>';
     }).join('');
   }
+  var labEl=document.getElementById('b5StackLab');
+  var near=!state.range && state.days!=='all';
+  if(labEl) labEl.textContent='模型构成 · '+(near?('近 '+n+' 天'):('区间 '+n+' 天'));
   var sm=document.getElementById('b5StackMeta');
   if(sm){
     var top5=0; ctx.top.forEach(function(m){top5+=m.tok||0});
-    sm.innerHTML='<span>30 天合计 '+fmt(tot)+'</span><span class="sep"></span><span>前 5 占 '+(tot?top5/tot*100:0).toFixed(1)+'%</span>';
+    sm.innerHTML='<span>'+(near?('近 '+n+' 天合计'):'区间合计')+' '+fmt(tot)+'</span><span class="sep"></span><span>前 5 占 '+(tot?top5/tot*100:0).toFixed(1)+'%</span>';
   }
   // 底部「当天构成」在 renderDayCard 里跟 D 一起画
   renderB5Foot();
@@ -2144,7 +2149,7 @@ function applySkin(id){
 
 // 页脚标出「实际连的地址 + 页面版本」。排查「改了不生效」这类问题时，
 // 看一眼页脚就知道对面跑的是哪个端口、哪一版，不用猜。
-var PAGE_VER='1222f';
+var PAGE_VER='1222g';
 (function(){var e=document.getElementById('pageVer');
   if(e)e.textContent=(location.host||'127.0.0.1:3081')+' · v'+PAGE_VER;})();
 
