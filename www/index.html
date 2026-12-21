@@ -805,6 +805,168 @@ html[data-skin="sg-dark"] .bt-more{background:rgba(18,32,52,.7);border-color:rgb
 .dp-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dp-row label{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--sub);white-space:nowrap}
 .dp-row .datepick{height:32px}
+
+
+/* ===== 全屏自适应（2026-12-21 第三版）：桌面宽屏铺满视口；每日详情改为整页视图 ===== */
+/* --- 每日详情：整页（不再是浮在首页上的弹窗） --- */
+.modal.day-modal{left:0;top:0;width:100vw;height:100vh;height:100dvh;max-height:none;border-radius:0;border:0;transform:none}
+.modal.day-modal.on{transform:none;opacity:1;pointer-events:auto}
+body.view-day{overflow:hidden}
+.dback{position:absolute;left:clamp(10px,1.2vw,18px);top:clamp(10px,1.4vh,16px);height:32px;padding:0 13px 0 10px;
+  display:inline-flex;align-items:center;gap:6px;border:1px solid var(--hair);border-radius:999px;
+  background:var(--tile);color:var(--sub);font-size:11.5px;cursor:pointer;
+  box-shadow:0 1px 1px rgba(40,32,20,.05),0 8px 16px -10px rgba(40,32,20,.25)}
+.dback:hover{color:var(--ink);border-color:var(--hair-2)}
+.dback svg{width:12px;height:12px;display:block}
+html[data-skin="sg-dark"] .dback{background:rgba(18,32,52,.8);border-color:rgba(255,255,255,.12);color:#b9d6ea}
+/* --- 单天：模型构成清单（堆叠柱只有一根柱子时整格换成它） --- */
+.b5-mday{display:none;flex:1;min-height:0;flex-direction:column;margin-top:10px}
+.b5-stack.is-day .b5-mleg,.b5-stack.is-day .b5-mchart,.b5-stack.is-day .b5-maxis,.b5-stack.is-day .b5-mfoot{display:none}
+.b5-dm-empty{font-size:12px;color:var(--faint);padding:12px 0}
+.b5-dm-big{display:flex;height:clamp(12px,1.8vh,22px);border-radius:6px;overflow:hidden;gap:2px;flex:none}
+.b5-dm-big i{display:block;height:100%;min-width:2px}
+.b5-dm-rows{display:flex;flex-direction:column;margin-top:12px;flex:1;min-height:0;overflow:auto}
+.b5-dm-row{display:grid;grid-template-columns:24px minmax(0,1fr) 76px 52px 60px minmax(56px,.8fr);align-items:center;gap:10px;
+  border-top:1px solid var(--hair);padding:clamp(4px,.8vh,9px) 0;font-size:12px}
+.b5-dm-row:first-child{border-top:0}
+.b5-dm-rk{font:600 10.5px/1 var(--mono);color:var(--faint);letter-spacing:.03em}
+.b5-dm-nm{display:flex;align-items:center;gap:7px;font:11.5px/1.35 var(--mono);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;letter-spacing:-.01em}
+.b5-dm-nm i{width:8px;height:8px;border-radius:2px;flex:none}
+.b5-dm-tok{text-align:right;font-weight:600;font-size:13px;color:var(--ink);white-space:nowrap}
+.b5-dm-pct{text-align:right;font-weight:600;font-size:11.5px;color:var(--accent);white-space:nowrap}
+.b5-dm-req{text-align:right;font-size:10.5px;color:var(--faint);white-space:nowrap}
+.b5-dm-bar{height:6px;border-radius:3px;background:var(--bar-track);overflow:hidden}
+.b5-dm-bar i{display:block;height:100%;border-radius:3px}
+.b5-dm-foot{margin-top:8px;font-size:10px;color:var(--faint);flex:none;letter-spacing:.01em}
+
+@media (min-width:1221px) and (min-height:600px){
+  html,body{height:100%}
+  body{overflow:hidden}
+  /* 首页：铺满视口，行高按视口高度分份（原 152/118/224/142 → 同比例 fr） */
+  .wrap{max-width:none;height:100vh;display:flex;flex-direction:column;
+    padding:clamp(12px,1.6vh,24px) clamp(16px,2vw,40px) calc(34px + clamp(8px,1.3vh,20px))}
+  .page-h{margin-bottom:clamp(8px,1.3vh,18px);flex:none}
+  .tray{flex:1;min-height:0;display:flex;flex-direction:column;padding:clamp(10px,1.1vw,20px);border-radius:clamp(24px,2.2vw,40px)}
+  .bento{flex:1;min-height:0;grid-template-rows:minmax(0,1fr) minmax(0,.78fr) minmax(0,1.47fr) minmax(0,.93fr)}
+  .tile{padding:clamp(12px,1.8vh,18px) clamp(14px,1.4vw,20px);border-radius:clamp(16px,1.4vw,20px)}
+  .bt-hero{padding:clamp(14px,2vh,22px) clamp(18px,2vw,28px) clamp(4px,.8vh,8px)}
+  .bt-hnum{font-size:clamp(56px,5.2vw,132px)}
+  .bt-hnum .un{font-size:clamp(26px,2.2vw,54px)}
+  .bt-ratio{padding:clamp(12px,1.8vh,18px) clamp(12px,1.3vw,18px)}
+  .bt-pbig{font-size:clamp(34px,3.1vw,78px);margin-top:clamp(12px,2.4vh,24px)}
+  .bt-pbig small{font-size:clamp(16px,1.5vw,36px)}
+  .bt-psub,.bt-palt{font-size:clamp(10px,.86vw,13px)}
+  .bt-sval{font-size:clamp(22px,1.9vw,46px)}
+  .bt-ssub{font-size:clamp(9.5px,.8vw,12px)}
+  .bt-lvcell .v{font-size:clamp(15px,1.3vw,30px)}
+  .bt-lvcell .k{font-size:clamp(10px,.82vw,13px)}
+  .bt-models{--mrow:clamp(30px,4.2vh,46px)}
+  .bt-mrow{height:var(--mrow,32px);grid-template-columns:22px minmax(0,1fr) clamp(56px,5vw,96px) clamp(40px,3vw,58px) clamp(52px,7vw,150px);gap:clamp(8px,.9vw,14px)}
+  .bt-mtok{font-size:clamp(11.5px,1vw,16px)}
+  .bt-mname{font-size:clamp(10px,.82vw,13px)}
+  .bt-mrank,.bt-mpct{font-size:clamp(10px,.82vw,12px)}
+  .bt-lab{font-size:clamp(10px,.85vw,12.5px)}
+  /* 每日详情：整页 + 九格随视口伸缩 */
+  .modal.day-modal .modal-h.day-h{padding:clamp(10px,1.5vh,18px) 64px clamp(6px,1.1vh,12px)}
+  .day-h2{margin-top:6px}
+  .day-h3{margin-top:5px}
+  .modal.day-modal .modal-b{padding:0 clamp(10px,1.2vw,18px) clamp(10px,1.5vh,18px);display:flex;flex-direction:column;overflow:auto}
+  .p5tray{flex:1;min-height:0;display:flex;flex-direction:column;padding:clamp(10px,1.1vw,18px);border-radius:clamp(22px,2vw,34px)}
+  .p5{flex:1;min-height:0;grid-template-columns:repeat(12,minmax(0,1fr));
+    grid-template-rows:minmax(0,1fr) minmax(0,.78fr) minmax(0,1.25fr) minmax(0,.93fr) minmax(0,1.62fr);gap:clamp(10px,1vw,16px)}
+  .p5.sess-open{grid-template-rows:minmax(0,1fr) minmax(0,.78fr) minmax(0,1.25fr) minmax(0,.93fr) auto}
+  .p5 .b5{padding:clamp(12px,1.7vh,18px) clamp(14px,1.3vw,20px);border-radius:clamp(16px,1.3vw,20px)}
+  .b5-hnum{font-size:clamp(56px,5.4vw,136px);margin-top:clamp(8px,2.2vh,30px)}
+  .b5-hnum .un{font-size:clamp(22px,2.2vw,52px)}
+  .b5-hnum .b5-tk{font-size:clamp(10px,.9vw,14px)}
+  .b5-pbig{font-size:clamp(32px,3.1vw,78px);margin-top:clamp(10px,2.6vh,30px)}
+  .b5-pbig small{font-size:clamp(15px,1.5vw,36px)}
+  .b5-sval{font-size:clamp(22px,1.9vw,46px)}
+  .b5-hbars{height:clamp(56px,9vh,140px)}
+  .b5-d30{height:clamp(34px,5vh,76px)}
+  .b5-srow{height:clamp(30px,3.9vh,46px)}
+  .b5-stack .b5-mchart{min-height:clamp(80px,10vh,220px)}
+  .b5-dm-row{grid-template-columns:26px minmax(0,1fr) clamp(64px,6vw,110px) clamp(46px,4vw,70px) clamp(52px,4.4vw,80px) minmax(60px,1fr);gap:clamp(8px,1vw,16px);padding:clamp(5px,1vh,12px) 0}
+  .b5-dm-nm{font-size:clamp(11px,.92vw,14px)}
+  .b5-dm-tok{font-size:clamp(12.5px,1.05vw,17px)}
+  .b5-dm-pct{font-size:clamp(11px,.95vw,14px)}
+  .b5-dm-req{font-size:clamp(10px,.85vw,12.5px)}
+}
+
+
+/* --- 第三版补丁：窄屏全屏时的兜底（单日清单的行距、离线时整页的滚动） --- */
+@media (max-width:1220px){
+  body.view-day{overflow:auto}
+  .modal.day-modal{overflow:auto}
+  .b5-dm-row{grid-template-columns:26px minmax(0,1fr) 76px 50px 50px;row-gap:2px}
+  .b5-dm-bar{display:none}
+  .b5-dm-rows{overflow:visible}
+}
+
+
+/* 矮视口（1366×768 / 1280×720 这类）：整页仍然铺满，但所有纵向留白与字号收一档，
+   否则「次调用 / 近 30 天」这类矮格会被压出滚动条、底部的轴标签被裁掉 */
+@media (min-width:1221px) and (max-height:820px){
+  .modal.day-modal .modal-h.day-h{padding:8px 56px 6px}
+  .day-h2{margin-top:3px}
+  .day-h3{margin-top:3px;font-size:10.5px}
+  .modal.day-modal .modal-b{padding-bottom:8px}
+  .p5tray{padding:10px}
+  .b5{gap:0}
+  .p5 .b5{padding:11px 14px}
+  .b5-hero{padding:12px 18px 10px}
+  .b5-hnum{font-size:clamp(46px,4.6vw,84px);margin-top:6px}
+  .b5-hnum .un{font-size:clamp(18px,1.9vw,34px)}
+  .b5-hnum .b5-tk{font-size:10px}
+  .b5-pbig{font-size:clamp(28px,2.6vw,48px);margin-top:8px}
+  .b5-pbig small{font-size:clamp(14px,1.3vw,22px)}
+  .b5-psel{margin-top:4px}
+  .b5-psel select{font-size:11.5px}
+  .b5-psub{margin-top:5px;font-size:11px}
+  .b5-palt{margin-top:3px}
+  .b5-sval{font-size:clamp(20px,1.7vw,32px);margin-top:4px}
+  .b5-ssub{font-size:10px}
+  .b5-sbars{height:13px;margin-top:4px}
+  .b5-req,.b5-ses{padding:10px 12px}
+  .b5-hit{padding:10px 14px;gap:14px}
+  .b5-hbars{height:clamp(30px,6vh,52px);margin-top:5px}
+  .b5-d30t{padding:10px 14px 10px}
+  .b5-haxis{margin-top:4px}
+  .b5-d30t{padding:10px 14px 8px}
+  .b5-d30wrap{margin-top:6px}
+  .b5-d30{height:clamp(24px,4vh,40px)}
+  .b5-d30axis{margin-top:6px}
+  .b5-mleg{margin-top:5px;gap:2px 10px}
+  .b5-mchart{margin-top:5px;padding-bottom:4px;min-height:52px}
+  .b5-maxis{margin-top:0}
+  .b5-mfoot{margin-top:5px;padding-top:5px}
+  .b5-mfoot-h{margin-bottom:3px}
+  .b5-mfoot-lg{margin-top:3px}
+  .b5-sess{padding:10px 14px 6px}
+  .b5-srow{height:clamp(26px,3.7vh,38px);gap:10px}
+  .b5-slist{margin-top:2px}
+  .b5-stack{padding:11px 14px}
+  .b5-dm-rows{margin-top:6px}
+  .b5-dm-big{height:clamp(10px,1.5vh,18px)}
+  .b5-dm-foot{margin-top:4px}
+  .b5-dm-row{padding:clamp(3px,.7vh,8px) 0}
+}
+
+
+/* 矮视口：近 30 天格去掉与底部轴标签叠出的 1px，统一走 padding 收口 */
+@media (min-width:1221px) and (max-height:820px){
+  .b5-d30axis{margin-top:4px;line-height:1.2}
+  .b5-d30wrap{margin-top:4px}
+  .b5-d30{height:clamp(22px,3.6vh,36px)}
+}
+
+
+/* 近 30 天格：柱子区改成「吃掉剩余高度」，轴标签永远在卡片内（1600×900 这类中间高度
+   下原来按 vh 算死高度会顶出 1px；改成 flex 伸缩就不依赖视口高度了） */
+.b5-d30t{display:flex;flex-direction:column}
+.b5-d30t .b5-d30wrap{flex:1;min-height:24px;margin-top:11px;display:flex;flex-direction:column}
+.b5-d30t .b5-d30{height:100%;min-height:22px}
+.b5-d30t .b5-d30axis{flex:none}
 </style>
 </head>
 <body>
@@ -894,7 +1056,7 @@ html[data-skin="sg-dark"] .bt-more{background:rgba(18,32,52,.7);border-color:rgb
 <div class="modal day-modal" id="modal" role="dialog" aria-label="每日">
 
   <div class="modal-h day-h">
-    <button class="x" id="modalClose" title="关闭（Esc）">×</button>
+    <button class="dback" id="modalClose" title="返回总览（Esc）"><svg viewBox="0 0 12 12" aria-hidden="true"><polyline points="7.5,2 3.5,6 7.5,10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>返回总览</button>
     <div class="day-h1">每日详情</div>
     <div class="day-h2">
       <button class="dnav-c" id="dPrev" title="前一天（←）"><svg width="14" height="14" viewBox="0 0 14 14"><polyline points="8.5,3 4.5,7 8.5,11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -997,6 +1159,7 @@ html[data-skin="sg-dark"] .bt-more{background:rgba(18,32,52,.7);border-color:rgb
           <div class="b5-mleg" id="b5Leg"></div>
           <div class="b5-mchart"><div class="b5-mplot" id="b5Plot"></div></div>
           <div class="b5-maxis" id="b5Maxis"></div>
+          <div class="b5-mday" id="b5Mday"></div>
           <div class="b5-mfoot" id="b5Mfoot"></div>
         </section>
 
@@ -1336,7 +1499,10 @@ function renderModels(){
   // 默认能露几行：按模型格实际高度算（一行 32px），展开前不出现滚动条
   var list=document.getElementById('mgrid');
   var avail=(list&&list.clientHeight)||260;
-  var budget=Math.max(4,Math.floor(avail/32));
+  // 行高随视口缩放（桌面全屏时 .bt-mrow 用 --mrow），预算按实际行高算
+  var probe=list&&list.querySelector?list.querySelector('.bt-mrow'):null;
+  var rowH=probe?Math.round(probe.getBoundingClientRect().height)||32:32;
+  var budget=Math.max(4,Math.floor(avail/rowH));
   var show, rest;
   if(state.expand){
     show=used.concat(zero); rest=0;
@@ -1453,22 +1619,44 @@ function renderB5Stack(A){
       return '<span'+(isSel?' class="now"':'')+'>'+k.slice(5).replace('-','/')+(isSel?' 选中':'')+'</span>';
     }).join('');
   }
+  // 单天（当天 / 自定义单日）：堆叠一根柱子没有信息量，整格改成「当天模型构成」清单
+  var single=(n===1);
+  var scEl=document.getElementById('b5Stack');
+  if(scEl) scEl.classList.toggle('is-day',single);
   var labEl=document.getElementById('b5StackLab');
   var near=!state.range && state.days!=='all';
-  if(labEl) labEl.textContent='模型构成 · '+(n===1?'当天':near?('近 '+n+' 天'):('区间 '+n+' 天'));
+  if(labEl) labEl.textContent=single?'当天模型构成':('模型构成 · '+(near?('近 '+n+' 天'):('区间 '+n+' 天')));
   var sm=document.getElementById('b5StackMeta');
   if(sm){
-    var top5=0; ctx.top.forEach(function(m){top5+=m.tok||0});
-    sm.innerHTML='<span>'+(n===1?'当天合计':near?('近 '+n+' 天合计'):'区间合计')+' '+fmt(tot)+'</span><span class="sep"></span><span>前 5 占 '+(tot?top5/tot*100:0).toFixed(1)+'%</span>';
+    if(single){
+      // 单天时头部的「合计 / 模型数」要跟正在看的那天（D）走，而不是跟区间（A）走——
+      // 用 ← → 换到别的日子时区间没变，拿 A 会显示成另一天（或整个区间）的合计。
+      if(!DAYSTATE.data) sm.innerHTML='<span>当天合计 —</span><span class="sep"></span><span>— 个模型</span>';
+    }else{
+      var top5=0; ctx.top.forEach(function(m){top5+=m.tok||0});
+      sm.innerHTML='<span>'+(near?('近 '+n+' 天合计'):'区间合计')+' '+fmt(tot)+'</span><span class="sep"></span><span>前 5 占 '+(tot?top5/tot*100:0).toFixed(1)+'%</span>';
+    }
   }
-  // 底部「当天构成」在 renderDayCard 里跟 D 一起画
+  // 底部「当天构成」在 renderDayCard 里跟 D 一起画；单天时整格由 renderB5Foot 接管
   renderB5Foot();
 }
 
-// 格子 8 的底部：当天构成条 + 图例（依赖 DAYSTATE.data 与 A 的配色）
+// 格子 8 的底部：多天堆叠时画「选中日的构成条」；单天时整格改成「当天模型构成」清单（见 renderB5Day）
 function renderB5Foot(){
-  var box=document.getElementById('b5Mfoot'); if(!box) return;
+  var box=document.getElementById('b5Mfoot');
+  var dy=document.getElementById('b5Mday');
+  var n=(A&&A.keys)?A.keys.length:0;
+  var single=n===1;
+  if(box) box.style.display=single?'none':'';
+  if(dy) dy.style.display=single?'flex':'none';
   var D=DAYSTATE.data;
+  if(single){
+    if(!dy) return;
+    if(!D||!D.tok){ dy.innerHTML='<div class="b5-dm-empty">这一天没有用量记录。</div>'; return; }
+    renderB5Day(dy,D);
+    return;
+  }
+  if(!box) return;
   if(!D||!A||!D.tok){ box.innerHTML=''; return; }
   var ctx=b5Top(A), tok=D.tok;
   var ms=D.models.slice().sort(function(a,b){return b.tok-a.tok});
@@ -1494,6 +1682,55 @@ function renderB5Foot(){
   }
   box.innerHTML='<div class="b5-mfoot-h"><span>当天构成 · '+esc(dayShort(D.day))+'</span><span>'+ms.length+' 个模型</span></div>'+
     '<div class="b5-mfoot-bar">'+bar+'</div><div class="b5-mfoot-lg">'+lg+'</div>';
+}
+
+// 单天：模型构成 = 100% 构成条 + 每个模型一行（用量 / 占比 / 调用次数 / 占比条）
+// 单日堆叠柱只有一根、和下方构成条表达的是同一件事 —— 所以整格换成这张清单。
+function renderB5Day(box,D){
+  var ctx=b5Top(A);
+  var ms=(D.models||[]).slice().sort(function(a,b){return b.tok-a.tok});
+  var sm=document.getElementById('b5StackMeta');
+  if(!ms.length){
+    box.innerHTML='<div class="b5-dm-empty">这一天没有用量记录。</div>';
+    if(sm) sm.innerHTML='<span>当天合计 0</span>';
+    return;
+  }
+  var merged={}, order=[];
+  ms.forEach(function(m){
+    var c=ctx.canon[m.id]||m.id;
+    if(!merged[c]){merged[c]={id:c,tok:0,reqs:0,col:ctx.col[c]||'var(--pr)'};order.push(c)}
+    merged[c].tok+=m.tok||0; merged[c].reqs+=m.reqs||0;
+  });
+  var list=order.map(function(id){return merged[id]});
+  var sum=0; list.forEach(function(m){sum+=m.tok});
+  if(!sum) sum=D.tok||1;
+  var top=list.slice(0,5), rest=list.slice(5);
+  var restTok=0, restReq=0; rest.forEach(function(m){restTok+=m.tok;restReq+=m.reqs});
+  var big='', rows='';
+  top.forEach(function(m,i){
+    var p=sum?m.tok/sum*100:0; if(p<=0) return;
+    big+='<i style="width:'+p.toFixed(2)+'%;background:'+m.col+'" title="'+esc(m.id)+' '+p.toFixed(1)+'%"></i>';
+    rows+=dayModelRow(m,i+1,p);
+  });
+  if(restTok>0||rest.length){
+    var pr=sum?restTok/sum*100:0;
+    big+='<i style="width:'+pr.toFixed(2)+'%;background:var(--pr)"></i>';
+    rows+=dayModelRow({id:'其他'+(rest.length>1?(' '+rest.length+' 个'):''),tok:restTok,reqs:restReq,col:'var(--pr)',rest:true},0,pr);
+  }
+  if(sm) sm.innerHTML='<span>当天合计 '+fmt(sum)+'</span><span class="sep"></span><span>'+list.length+' 个模型</span>';
+  box.innerHTML='<div class="b5-dm-big">'+big+'</div>'+
+    '<div class="b5-dm-rows">'+rows+'</div>'+
+    '<div class="b5-dm-foot">合计 '+fmt(sum)+' tokens · '+list.length+' 个模型 · 占比 = 该模型 / 当天合计</div>';
+}
+function dayModelRow(m,rank,p){
+  return '<div class="b5-dm-row'+(m.rest?' rest':'')+'">'+
+    '<span class="b5-dm-rk">'+(rank?String(rank).padStart(2,'0'):'··')+'</span>'+
+    '<span class="b5-dm-nm"><i style="background:'+m.col+'"></i>'+esc(m.id)+'</span>'+
+    '<span class="b5-dm-tok">'+fmt(m.tok)+'</span>'+
+    '<span class="b5-dm-pct">'+p.toFixed(1)+'%</span>'+
+    '<span class="b5-dm-req">'+(m.reqs?nf(m.reqs)+' 次':'—')+'</span>'+
+    '<span class="b5-dm-bar"><i style="width:'+Math.max(p>0?1.5:0,Math.min(100,p)).toFixed(1)+'%;background:'+m.col+'"></i></span>'+
+  '</div>';
 }
 
 function b5Bars(vals,minPct){
@@ -1909,7 +2146,8 @@ function renderDayCard(){
       '%" data-d="'+dd+'" title="'+dd+' · '+fmt(vals[i])+'"></i>';
   }
   E('b5D30Bars').innerHTML=d30;
-  E('b5D30Avg').style.bottom=(avg30/mxS*54).toFixed(1)+'px';
+  var bh=E('b5D30Bars').clientHeight||54;
+  E('b5D30Avg').style.bottom=(avg30/mxS*bh).toFixed(1)+'px';
   var selIx=days.indexOf(D.day);
   var ixSet=[0,Math.round((n-1)/3),Math.round((n-1)*2/3),n-1].filter(function(v,i,a){return v>=0&&a.indexOf(v)===i});
   if(selIx>=0 && ixSet.indexOf(selIx)<0) ixSet[ixSet.length-1]=selIx;
@@ -2012,7 +2250,8 @@ function updateModalSub(){
   if(el){
     var f=(A&&A.from)?dayShort(dk(new Date(A.from))):'';
     var l=(A&&A.to)?dayShort(dk(new Date(A.to-1))):'';
-    el.innerHTML='近 '+(A?A.days:'—')+' 天 · '+f+' 至 '+l+' · ← → 换一天 · <b id="dToday" title="回到今天">回到今天</b>';
+    var nk=(A&&A.keys)?A.keys.length:0;
+    el.innerHTML=(nk===1?('当天 · '+dayShort(A.keys[0])):('近 '+(A?A.days:'—')+' 天 · '+f+' 至 '+l))+' · ← → 换一天 · <b id="dToday" title="回到今天">回到今天</b>';
   }
   var cur=document.getElementById('dCur');
   if(cur) cur.innerHTML=DAYSTATE.day?(dayShort(DAYSTATE.day)+'<span class="dow">'+dayDow(DAYSTATE.day)+'</span>'):'—';
@@ -2033,18 +2272,21 @@ function stepDay(dir){
 function openDaily(){
   if(!A)return;
   modalOpen=true;
-  modal.classList.add('on');mScrim.classList.add('on');
+  document.body.classList.add('view-day');
+  modal.classList.add('on');
   DAYSTATE.expand=false;
   var keys=A.keys||[];
   var k=(DAYSTATE.day&&keys.indexOf(DAYSTATE.day)>=0)?DAYSTATE.day:(keys.length?keys[keys.length-1]:null);
   if(k) DAYSTATE.day=k;
   updateModalSub();
   renderB5Stack(A);
+  var mb=modal.querySelector('.modal-b'); if(mb) mb.scrollTop=0;
   if(k) loadDay(k);
 }
 function closeDaily(){
   modalOpen=false;
-  modal.classList.remove('on');mScrim.classList.remove('on');
+  document.body.classList.remove('view-day');
+  modal.classList.remove('on');
 }
 (function(){
   var pv=document.getElementById('dPrev'), nx=document.getElementById('dNext');
@@ -2169,7 +2411,7 @@ function applySkin(id){
 
 // 页脚标出「实际连的地址 + 页面版本」。排查「改了不生效」这类问题时，
 // 看一眼页脚就知道对面跑的是哪个端口、哪一版，不用猜。
-var PAGE_VER='1222h';
+var PAGE_VER='1222o';
 (function(){var e=document.getElementById('pageVer');
   if(e)e.textContent=(location.host||'127.0.0.1:3081')+' · v'+PAGE_VER;})();
 
