@@ -7,7 +7,7 @@
 <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><circle cx="48" cy="48" r="30" fill="none" stroke="%231C1B18" stroke-width="3.5"/><circle cx="48" cy="48" r="6" fill="%23D64545"/></svg>'>
 <link rel="stylesheet" href="/_shared.css">
 <style>
-.wrap{max-width:1280px}
+.wrap{max-width:1280px;padding-bottom:36px}
 
 /* 顶部加载条：换区间/同步期间在最上沿来回跑一条 2px 细线，不挡数据、不打断操作。
    全量区间第一次要算 2 秒多，没有这个提示会以为点了没反应。 */
@@ -416,7 +416,7 @@ html[data-theme="dark"] .bt-mrow:hover{background:linear-gradient(90deg,rgba(158
 .bt-more.open .arw{transform:rotate(180deg)}
 
 @media(max-width:1220px){
-  .wrap{padding:22px 20px 70px}
+  .wrap{padding:22px 20px 36px}
   .tray{border-radius:28px;padding:14px}
   .bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(120px,auto)}
   .bt-hero,.bt-ratio,.bt-sess,.bt-turn,.bt-io,.bt-wdh,.bt-live,.bt-models{grid-column:auto;grid-row:auto}
@@ -808,22 +808,38 @@ html[data-skin="sg-dark"] .bt-more{background:rgba(18,32,52,.7);border-color:rgb
 
 
 
-/* ===== 整页等比缩放（2026-12-21 第四版）=====
-   桌面宽屏（宽 ≥1221 且高 ≥600）：以 1440×810（16:9）为设计画布，整页按 k=min(w/1440,h/810)
-   做 html 级 zoom —— 字号、边距、卡片、图表随分辨率一起等比放大/缩小，
-   不再出现「格子变大了、字还是那么小」。样式里的长度用画布变量 --dw/--dh（设计 px）喂给
-   clamp/calc，与真实分辨率解耦；矮画布（16:9 → 810 高）走紧凑档 html.fit.dh-s。 */
-:root{--dw:100vw;--dh:100vh}
+/* ===== 顶栏 banner（2026-12-22 第五版）：所有控件收进顶端一条；主卡片居中、最大尺寸固定 ===== */
+.topbar .tb-in{max-width:1384px;height:56px;padding:0;gap:14px}
+.topbar .ctrls{flex:none;flex-wrap:nowrap}
+.topbar .statusbar{position:static;height:auto;background:transparent;border:0;padding:0;
+  flex:1;min-width:0;display:flex;align-items:center;gap:14px;font-size:11px;color:var(--faint);overflow:hidden}
+.topbar .statusbar .sp{margin-left:auto}
+@media (max-width:1220px){
+  .topbar .tb-in{height:auto;min-height:52px;flex-wrap:wrap;padding:8px 18px;gap:8px 10px}
+  .topbar .statusbar{order:3;flex:1 0 100%;margin-left:0;gap:12px}
+  .topbar .ctrls{margin-left:auto}
+}
+
+/* ===== 设计画布（2026-12-22 第五版）：主卡片固定 1440×810 设计尺寸居中；窗口比它小才等比缩小 =====
+   --dw/--dh 是设计画布常量（不再随窗口变），--vw/--vh 是视口换算成设计 px（w/k、h/k），
+   k = min(1, w/1440, h/810)：大窗口 k=1 卡片不放大、只居中；小窗口按 k 整体等比缩小。 */
+:root{--dw:100vw;--dh:100vh;--vw:100vw;--vh:100vh}
 html.fit{zoom:var(--k,1)}
 html.fit,html.fit body{height:100%}
-html.fit body{min-height:0;overflow:hidden}
-html.fit .modal:not(.day-modal){max-height:calc(var(--dh)*.86)}
-html.fit #setModal{width:min(760px,calc(var(--dw)*.94))}
-html.fit #dpModal{width:min(460px,calc(var(--dw)*.94))}
-html.fit #drw{max-width:calc(var(--dw)*.93)}
+html.fit body{min-height:0;overflow:hidden;display:flex;flex-direction:column}
+html.fit .topbar{flex:none;height:56px}
+body.view-day .topbar{display:none}
+html.fit .loadbar{top:56px}
+html.fit .modal:not(.day-modal){max-height:calc(var(--vh)*.86)}
+html.fit #setModal{width:min(760px,calc(var(--vw)*.94))}
+html.fit #dpModal{width:min(460px,calc(var(--vw)*.94))}
+html.fit #drw{max-width:calc(var(--vw)*.93)}
 /* ===== 全屏自适应（2026-12-21 第三版）：桌面宽屏铺满视口；每日详情改为整页视图 ===== */
-/* --- 每日详情：整页（不再是浮在首页上的弹窗） --- */
-.modal.day-modal{left:0;top:0;width:calc(var(--dw)*1);height:calc(var(--dh)*1);max-height:none;border-radius:0;border:0;transform:none}
+/* --- 每日详情：大窗口居中 1440×810 卡片；小窗口铺满视口 --- */
+.modal.day-modal{left:0;top:0;width:calc(var(--vw)*1);height:calc(var(--vh)*1);max-height:none;border-radius:0;border:0;transform:none}
+html.fit .modal.day-modal{left:calc((var(--vw) - 1440px)/2);top:calc((var(--vh) - 810px)/2);width:1440px;height:810px}
+html.fit.bigview .modal.day-modal{border-radius:34px;border:1px solid var(--line);box-shadow:0 30px 80px -30px rgba(30,24,14,.45)}
+html.fit.bigview[data-theme="dark"] .modal.day-modal{border-color:rgba(255,255,255,.06);box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
 .modal.day-modal.on{transform:none;opacity:1;pointer-events:auto}
 body.view-day{overflow:hidden}
 .dback{position:absolute;left:clamp(10px,calc(var(--dw)*.012),18px);top:clamp(10px,calc(var(--dh)*.014),16px);height:32px;padding:0 13px 0 10px;
@@ -861,11 +877,9 @@ html[data-skin="sg-dark"] .dback{background:rgba(18,32,52,.8);border-color:rgba(
 
 /* ===== 桌面整页布局（设计画布 1440×810 基线；容器内用 fr/百分比伸缩）===== */
 
-  /* 首页：铺满视口，行高按视口高度分份（原 152/118/224/142 → 同比例 fr） */
-  html.fit .wrap{max-width:none;height:calc(var(--dh)*1);display:flex;flex-direction:column;
-    padding:clamp(12px,calc(var(--dh)*.016),24px) clamp(16px,calc(var(--dw)*.02),40px) calc(34px + clamp(8px,calc(var(--dh)*.013),20px))}
-html.fit .page-h{margin-bottom:clamp(8px,calc(var(--dh)*.013),18px);flex:none}
-html.fit .tray{flex:1;min-height:0;display:flex;flex-direction:column;padding:clamp(10px,calc(var(--dw)*.011),20px);border-radius:clamp(24px,calc(var(--dw)*.022),40px)}
+  /* 首页：主卡片 1384×726 设计尺寸居中（大窗口不放大、只居中；小窗口由 html zoom 等比缩小） */
+  html.fit .wrap{flex:1;min-height:0;max-width:none;height:auto;display:flex;align-items:center;justify-content:center;padding:14px 28px}
+html.fit .tray{flex:none;width:1384px;height:726px;max-width:100%;max-height:100%;display:flex;flex-direction:column;padding:clamp(10px,calc(var(--dw)*.011),20px);border-radius:clamp(24px,calc(var(--dw)*.022),40px)}
 html.fit .bento{flex:1;min-height:0;grid-template-rows:minmax(0,1fr) minmax(0,.78fr) minmax(0,1.47fr) minmax(0,.93fr)}
 html.fit .tile{padding:clamp(12px,calc(var(--dh)*.018),18px) clamp(14px,calc(var(--dw)*.014),20px);border-radius:clamp(16px,calc(var(--dw)*.014),20px)}
 html.fit .bt-hero{padding:clamp(14px,calc(var(--dh)*.02),22px) clamp(18px,calc(var(--dw)*.02),28px) clamp(4px,calc(var(--dh)*.08),8px)}
@@ -990,13 +1004,19 @@ html.fit.dh-s .b5-d30t .b5-d30{height:100%;min-height:16px}
 
 <div class="loadbar" id="loadBar"><i></i></div>
 
-<div class="wrap">
-
-  <!-- 标题和副标题已删（2026-12-10）。区间状态文字挪到筛选行左侧，
-       「全部来源」那半句不搬——底部状态栏本来就有，重复。 -->
-  <!-- 区间状态文字（近 N 天 + 日期）已挪进主卡当第一行，这行只剩筛选控件，靠右。 -->
-  <div class="page-h" style="justify-content:flex-end">
+<header class="topbar" id="topbar">
+  <div class="tb-in">
+    <div class="brand" title="token 看板" aria-label="token 看板"><span class="mark" aria-hidden="true"><i></i><i></i></span><b>token 看板</b></div>
+    <div class="statusbar">
+      <span>统计 <b id="stDays">—</b> 天</span>
+  <span class="opt">模型 <b id="stModels">—</b></span>
+  <span class="opt">数据截至 <b id="genAt">—</b></span>
+  <span class="sp"></span>
+  <span id="stSync"></span>
+  <span id="pageVer"></span>
+    </div>
     <div class="ctrls">
+      
       <div class="seg" id="dayPick">
         <button data-d="1" title="直接打开今日详情页">今日</button>
         <button data-d="7">7 天</button>
@@ -1008,8 +1028,12 @@ html.fit.dh-s .b5-d30t .b5-d30{height:100%;min-height:16px}
       <div class="seg" id="skinSeg" title="切换浅色/深色（记住选择）"><button class="on ic" data-skin="sg-bento" title="浅色" aria-label="浅色"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></svg></button><button class="ic" data-skin="sg-dark" title="深色" aria-label="深色"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button></div>
     </div>
   </div>
+</header>
 
-  <main class="tray">
+<div class="wrap">
+
+
+<main class="tray">
    <div class="bento">
     <section class="tile bt-hero" id="heroCard" title="点击查看每日详情" role="button" tabindex="0" aria-label="打开每日详情">
       <div class="bt-htop">
@@ -1058,17 +1082,6 @@ html.fit.dh-s .b5-d30t .b5-d30{height:100%;min-height:16px}
    </div>
   </main>
 </div>
-
-<div class="statusbar">
-  <span>统计 <b id="stDays">—</b> 天</span>
-  <span class="opt">模型 <b id="stModels">—</b></span>
-  <span class="opt">数据截至 <b id="genAt">—</b></span>
-  <span class="sp"></span>
-  <span id="stSync"></span>
-  <span id="pageVer"></span>
-</div>
-
-
 <div class="mscrim" id="mScrim"></div>
 <div class="modal day-modal" id="modal" role="dialog" aria-label="每日">
 
@@ -1251,23 +1264,26 @@ var state={days:30,src:'all',hi:null,expand:false,range:null,cur:null};
 
 // 整页等比缩放（2026-12-21 第四版）：桌面宽屏以 1440×810（16:9）为设计画布做 html zoom，
 // 字号/边距/卡片/图表一起按比例放大；窄屏或矮屏（<1221 宽 或 <600 高）不启用，走原流式布局。
-var FIT_W=1440, FIT_H=810;
+var FIT_W=1440, FIT_H=810;   // 设计画布 / 主卡片最大尺寸（第五版：只缩小、不放大）
 function fitCanvas(){
   var r=document.documentElement, w=window.innerWidth||r.clientWidth, h=window.innerHeight||r.clientHeight;
   var fit=(w>=1221&&h>=600);
   if(!fit){
-    r.classList.remove('fit','dh-s');
-    r.style.removeProperty('--dw'); r.style.removeProperty('--dh'); r.style.removeProperty('--k');
+    r.classList.remove('fit','dh-s','bigview');
+    ['--dw','--dh','--vw','--vh','--k'].forEach(function(p){ r.style.removeProperty(p); });
     return;
   }
-  var k=Math.min(w/FIT_W, h/FIT_H);
+  // k = min(1, w/1440, h/810)：窗口比画布大 → k=1，主卡片保持最大尺寸居中；比画布小才整体等比缩小
+  var k=Math.min(1, w/FIT_W, h/FIT_H);
   if(!(k>0)) k=1;
-  k=Math.max(0.5,Math.min(3,k));
-  var dw=w/k, dh=h/k;
+  k=Math.max(0.3, k);
   r.classList.add('fit');
-  r.classList.toggle('dh-s', dh<=820.5);
-  r.style.setProperty('--dw', dw.toFixed(2)+'px');
-  r.style.setProperty('--dh', dh.toFixed(2)+'px');
+  r.classList.add('dh-s');
+  r.classList.toggle('bigview', k>=1 && (w>FIT_W+0.5 || h>FIT_H+0.5));
+  r.style.setProperty('--dw', FIT_W+'px');
+  r.style.setProperty('--dh', FIT_H+'px');
+  r.style.setProperty('--vw', (w/k).toFixed(2)+'px');
+  r.style.setProperty('--vh', (h/k).toFixed(2)+'px');
   r.style.setProperty('--k', k.toFixed(5));
 }
 fitCanvas();
@@ -2326,6 +2342,7 @@ function openDaily(){
   modalOpen=true;
   document.body.classList.add('view-day');
   modal.classList.add('on');
+  if(mScrim) mScrim.classList.add('on');
   DAYSTATE.expand=false;
   var keys=A.keys||[];
   var k=(DAYSTATE.day&&keys.indexOf(DAYSTATE.day)>=0)?DAYSTATE.day:(keys.length?keys[keys.length-1]:null);
@@ -2339,6 +2356,7 @@ function closeDaily(){
   modalOpen=false;
   document.body.classList.remove('view-day');
   modal.classList.remove('on');
+  if(mScrim) mScrim.classList.remove('on');
   // 从「今日」进来的：把首页还原成进来前的区间（并把当时那份数据立刻画回去，不闪单天）
   if(todayPrev){
     var p=todayPrev; todayPrev=null;
@@ -2480,7 +2498,7 @@ function applySkin(id){
 
 // 页脚标出「实际连的地址 + 页面版本」。排查「改了不生效」这类问题时，
 // 看一眼页脚就知道对面跑的是哪个端口、哪一版，不用猜。
-var PAGE_VER='1222p';
+var PAGE_VER='1222q';
 (function(){var e=document.getElementById('pageVer');
   if(e)e.textContent=(location.host||'127.0.0.1:3081')+' · v'+PAGE_VER;})();
 
