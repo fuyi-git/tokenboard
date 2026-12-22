@@ -286,11 +286,8 @@ html[data-theme="dark"] body{background:
   radial-gradient(1300px 620px at 50% -8%, #15171b 0%, rgba(21,23,27,0) 70%),
   radial-gradient(1000px 620px at 106% 110%, #0e1013 0%, rgba(14,16,19,0) 62%),
   var(--bg)}
-.tray{background:linear-gradient(180deg,var(--tray-a) 0%,var(--tray-b) 100%);border-radius:40px;padding:18px;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.72), inset 0 0 0 1px rgba(86,68,40,.06),
-    0 1px 0 rgba(255,255,255,.7), 0 3px 5px rgba(60,48,28,.05),
-    0 38px 70px -46px rgba(56,44,24,.46), 0 14px 26px -20px rgba(56,44,24,.18)}
-html[data-theme="dark"] .tray{box-shadow:inset 0 1px 0 rgba(255,255,255,.05), inset 0 0 0 1px rgba(255,255,255,.04), 0 38px 70px -46px rgba(0,0,0,.8)}
+/* 首页不再有最外层包裹卡片（第六版）：bento 直接摆在页面背景上；.tray 仅作尺寸容器，无底色无圆角 */
+.tray{background:none;border-radius:0;padding:0;box-shadow:none}
 .bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:152px 118px 224px 142px;gap:14px}
 .tile{position:relative;background:var(--tile);border-radius:20px;border:1px solid var(--tile-brd);
   box-shadow:0 1px 1px rgba(40,32,20,.035),0 10px 22px -18px rgba(40,32,20,.22);
@@ -308,20 +305,27 @@ html[data-theme="dark"] .tile{box-shadow:0 1px 1px rgba(0,0,0,.4),0 10px 22px -1
 .bt-hero::after{content:"";position:absolute;right:-80px;bottom:-120px;width:320px;height:320px;border-radius:50%;
   background:radial-gradient(closest-side,rgba(140,180,225,.22),rgba(140,180,225,0));pointer-events:none}
 .bt-hero:hover{border-color:rgba(255,255,255,.15)}
-.bt-htop{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.bt-hdate{position:relative;z-index:1;display:flex;align-items:center;gap:7px;font-size:11px;color:rgba(243,239,230,.6);letter-spacing:.05em;margin-bottom:7px;font-variant-numeric:tabular-nums}
+.bt-hdate::before{content:"";width:5px;height:5px;border-radius:50%;border:1px solid rgba(243,239,230,.5);flex:none}
+.bt-htop{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;position:relative;z-index:1}
+.bt-hstats{display:flex;align-items:flex-end;gap:24px;flex:none}
+.bt-hstat{display:flex;flex-direction:column;align-items:flex-end;gap:4px;line-height:1.12}
+.bt-hstat .k{font-size:10px;letter-spacing:.14em;color:rgba(243,239,230,.5);white-space:nowrap}
+.bt-hstat .v{font-size:16px;font-weight:600;color:#f7f3ea;white-space:nowrap;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.bt-hstat .d{font-style:normal;font-size:10px;font-weight:500;color:rgba(169,198,228,.88);margin-left:5px;letter-spacing:.01em}
 .bt-hero .bt-lab{color:rgba(243,239,230,.62);letter-spacing:.16em}
 .bt-hpill{font-size:10.5px;letter-spacing:.03em;color:rgba(243,239,230,.86);border:1px solid rgba(243,239,230,.18);
   background:rgba(243,239,230,.06);border-radius:999px;padding:4px 11px 4px 9px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .bt-hpill i{width:5px;height:5px;border-radius:50%;background:#a9c6e4;display:block}
-.bt-hnum{position:relative;z-index:1;margin-top:14px;display:flex;align-items:baseline;line-height:.86;
+.bt-hnum{position:relative;z-index:1;margin-top:12px;display:flex;align-items:baseline;line-height:.86;
   color:#f7f3ea;white-space:nowrap;font-size:88px;font-weight:300;letter-spacing:-.045em}
 .bt-hnum .un{font-size:38px;font-weight:300;margin-left:7px;color:#a9c6e4;letter-spacing:0}
-.bt-hnote{position:relative;z-index:1;margin-top:10px;font-size:12.5px;color:rgba(243,239,230,.8);line-height:1.45;white-space:nowrap}
+.bt-hnote{position:relative;z-index:1;margin-top:10px;display:flex;align-items:center;gap:12px;font-size:12.5px;color:rgba(243,239,230,.8);line-height:1.45;white-space:nowrap;min-width:0}
 .bt-hnote b{font-weight:600;color:#f7f3ea}
-.bt-hnote small{display:block;font-size:11px;color:rgba(243,239,230,.46);letter-spacing:.02em;margin-top:3px}
-.bt-hgo{display:inline-block;margin-left:10px;font-size:11px;color:rgba(169,198,228,.92);letter-spacing:.02em;cursor:pointer}
+.bt-hnote #heroSub{font-size:11.5px;color:rgba(243,239,230,.55);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bt-hnote #heroSub a{color:#a9c6e4}
+.bt-hgo{display:inline-block;margin-left:auto;flex:none;font-size:11px;color:rgba(169,198,228,.92);letter-spacing:.02em;cursor:pointer}
 .bt-hero:focus-visible{outline:2px solid rgba(169,198,228,.75);outline-offset:-4px}
-.bt-hgo{opacity:.9}
 .bt-hchart{position:relative;z-index:1;flex:1 1 0;min-height:0;margin-top:5px}
 .bt-hchart svg{display:block;width:100%;height:100%}
 
@@ -346,6 +350,21 @@ html[data-theme="dark"] .bt-palt b{color:var(--ink2)}
 html[data-theme="dark"] .bt-hbar{background:rgba(158,196,232,.16)}
 .bt-hbar i{display:block;height:100%;background:var(--accent)}
 .bt-hbar.bt-iobar i.out{background:var(--amber);min-width:3px}
+/* 3 · 缓存命中：环形仪表（第六版） */
+.bt-ring{position:relative;flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;margin-top:4px}
+.bt-ring svg{display:block;width:100%;height:100%;overflow:visible}
+.bt-ring .trk{fill:none;stroke:rgba(50,82,111,.14);stroke-width:11}
+html[data-theme="dark"] .bt-ring .trk{stroke:rgba(158,196,232,.16)}
+.bt-ring .arc{fill:none;stroke:#32526f;stroke-width:11;stroke-linecap:round;transition:stroke-dasharray .45s}
+html[data-theme="dark"] .bt-ring .arc{stroke:#9ec4e8}
+html[data-skin="sg-dark"] .bt-ring .arc{stroke:#4fe9f2}
+.bt-ringc{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+.bt-rnum{font-size:clamp(26px,calc(var(--dw)*.026),42px);font-weight:600;letter-spacing:-.035em;line-height:1;color:#274866;white-space:nowrap}
+html[data-theme="dark"] .bt-rnum{color:#dcebf8}
+html[data-skin="sg-dark"] .bt-rnum{background:linear-gradient(180deg,#9ff7fb 0%,#4fe9f2 55%,#5b93ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.bt-rnum small{font-size:.52em;font-weight:500;margin-left:1px;letter-spacing:0}
+.bt-rsub{font-size:11px;color:#5b7590;white-space:nowrap}
+html[data-theme="dark"] .bt-rsub{color:var(--sub)}
 
 /* 3/4 · 会话 / 轮次 小格 */
 .bt-sess{grid-column:9/11;grid-row:1/2}
@@ -365,23 +384,38 @@ html[data-theme="dark"] .bt-hbar{background:rgba(158,196,232,.16)}
 .bt-io-r .bt-hbar{margin-top:0}
 .bt-hcap{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--faint);margin-top:9px;white-space:nowrap}
 .bt-hcap b{font-weight:500;color:var(--sub)}
+/* 4 · 输入/输出比：双行对比条（第六版） */
+.bt-io-r{display:flex;flex-direction:column;gap:9px}
+.bt-iorow{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:10px}
+.bt-iorow .k{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--ink2);white-space:nowrap}
+.bt-iorow .trk{height:9px;border-radius:5px;background:rgba(50,82,111,.10);overflow:hidden}
+html[data-theme="dark"] .bt-iorow .trk{background:rgba(158,196,232,.14)}
+html[data-skin="sg-dark"] .bt-iorow .trk{background:rgba(120,180,220,.16)}
+.bt-iorow .trk i{display:block;height:100%;border-radius:5px;min-width:3px}
+.bt-iorow .trk i.in{background:linear-gradient(90deg,var(--accent),#6b93b8)}
+html[data-theme="dark"] .bt-iorow .trk i.in{background:linear-gradient(90deg,#9ec4e8,#5b88ad)}
+html[data-skin="sg-dark"] .bt-iorow .trk i.in{background:linear-gradient(90deg,#4fe9f2,#5b93ff)}
+.bt-iorow .trk i.out{background:var(--amber)}
+.bt-iorow .v{font-size:11.5px;font-weight:600;color:var(--ink);white-space:nowrap;text-align:right;min-width:96px;font-variant-numeric:tabular-nums}
+.bt-iorow .v em{font-style:normal;font-weight:500;color:var(--faint);margin-left:5px;font-size:10px}
 
 /* 6 · 日活热力图 */
 .bt-wdh{grid-column:1/8;grid-row:3/4;padding:16px 20px 20px;min-height:0;overflow:hidden}
 .bt-wdh svg{display:block;flex:1 1 0;min-height:0;width:100%;height:100%;overflow:visible;margin:0}
 .bt-wdh .live-leg{font-size:10px}
+.bt-wdh .wdh-scope{color:var(--faint);margin-right:6px;letter-spacing:.01em}
 .bt-wdh .live-empty{display:none;font-size:12px;line-height:1.75;color:var(--faint);padding:8px 0}
 .bt-wdh.empty svg{display:none}
 .bt-wdh.empty .live-empty{display:block}
 
-/* 7 · 作息六数 */
-.bt-live{grid-column:1/8;grid-row:4/5;padding:14px 20px 12px}
-.bt-lvrow{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;margin-top:4px}
-.bt-lvcell{padding:0 12px;border-left:1px solid var(--hair);min-width:0}
-.bt-lvcell:first-child{border-left:0;padding-left:0}
-.bt-lvcell .k{font-size:11px;color:var(--sub);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bt-lvcell .v{font-size:19px;font-weight:600;margin-top:6px;letter-spacing:-.02em;line-height:1.1;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
-.bt-lvcell .v .un{font-weight:400;font-size:12px;margin-left:2px;color:var(--ink2);letter-spacing:0}
+/* 7 · 作息：三张卡（整体 / 工作日 / 周末，第六版） */
+.bt-livewrap{grid-column:1/8;grid-row:4/5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;min-width:0;min-height:0}
+.bt-lvcard{padding:14px 16px 12px}
+.bt-lv-tag{font-size:10px;color:var(--faint);letter-spacing:.02em;white-space:nowrap}
+.bt-lv-avg{margin-top:auto;font-size:24px;font-weight:600;letter-spacing:-.025em;line-height:1.1;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bt-lv-avg .un{font-weight:400;font-size:.52em;margin-left:3px;color:var(--ink2);letter-spacing:0}
+.bt-lv-sub{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:7px;padding-top:7px;border-top:1px solid var(--hair);font-size:11px;color:var(--faint);white-space:nowrap}
+.bt-lv-sub b{font-weight:600;color:var(--ink2);font-size:11.5px;font-variant-numeric:tabular-nums}
 
 /* 8 · 模型构成 */
 .bt-models{grid-column:8/13;grid-row:3/5;padding:16px 20px 12px}
@@ -417,21 +451,21 @@ html[data-theme="dark"] .bt-mrow:hover{background:linear-gradient(90deg,rgba(158
 
 @media(max-width:1220px){
   .wrap{padding:22px 20px 36px}
-  .tray{border-radius:28px;padding:14px}
+  .tray{padding:0}
   .bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(120px,auto)}
   .bt-hero,.bt-ratio,.bt-sess,.bt-turn,.bt-io,.bt-wdh,.bt-live,.bt-models{grid-column:auto;grid-row:auto}
   .bt-hero{grid-column:1/3;min-height:270px}
   .bt-models{min-height:340px}
-  .bt-lvrow{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}
-  .bt-lvcell:nth-child(4){border-left:0;padding-left:0}
+  .bt-livewrap{grid-column:auto;grid-row:auto}
+  .bt-wdh svg{min-height:150px}
+  .bt-ratio{min-height:250px}
   .bt-hnum{font-size:70px}
   .bt-hnum .un{font-size:30px}
 }
 @media(max-width:720px){
   .bento{grid-template-columns:1fr}
   .bt-hero{grid-column:auto}
-  .bt-lvrow{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .bt-lvcell:nth-child(odd){border-left:0;padding-left:0}
+  .bt-livewrap{grid-template-columns:1fr}
   .bt-io{flex-direction:column;align-items:flex-start;gap:10px}
   .bt-io-r{width:100%}
 }
@@ -441,7 +475,7 @@ html[data-theme="dark"] .bt-mrow:hover{background:linear-gradient(90deg,rgba(158
   border:1px solid var(--line);border-radius:34px;box-shadow:0 30px 80px -30px rgba(30,24,14,.45);overflow:hidden;padding-bottom:0}
 html[data-theme="dark"] .modal.day-modal{--hb:158,196,232;--p1:#9ec4e8;--p2:rgba(158,196,232,.72);--p3:rgba(158,196,232,.52);--p4:rgba(158,196,232,.34);--p5:rgba(158,196,232,.22);--pr:#3a3f47;
   background:radial-gradient(1300px 520px at 50% -12%, #15171b 0%, rgba(21,23,27,0) 70%),var(--bg);border-color:rgba(255,255,255,.06);box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
-.modal.day-modal .modal-b{padding:0 14px 14px;overflow:auto;flex:1;min-height:0}
+.modal.day-modal .modal-b{padding:0 14px 14px;overflow:visible;flex:none;min-height:0}
 /* 顶部三行：每日详情 / 居中日期 + 圆形切天 / 小字 */
 .modal.day-modal .modal-h.day-h{display:block;position:relative;text-align:center;padding:20px 56px 16px}
 .day-h1{display:inline-flex;align-items:center;gap:12px;font-size:11.5px;font-weight:600;letter-spacing:.42em;padding-left:.42em;color:var(--sub)}
@@ -682,11 +716,12 @@ html[data-theme="dark"] .b5-sbar i.restf{background:#5a5f68}
 
 /* ---------- hero 迷你图的可变量色（原来写死在 JS 里） ---------- */
 :root{
-  --hv-bar:#a9c6e4; --hv-avg:rgba(247,243,234,.4); --hv-base:rgba(243,239,230,.14);
+  --hv-bar:#a9c6e4; --hv-avg:rgba(247,243,234,.78); --hv-base:rgba(243,239,230,.14); --hv-tx:rgba(247,243,234,.95);
   --hv-line:rgba(243,239,230,.72); --hv-ring:#131b25;
 }
 .hvbar{fill:var(--hv-bar)}
-.hvavg{stroke:var(--hv-avg);stroke-width:1;stroke-dasharray:2 4}
+.hvavg{stroke:var(--hv-avg);stroke-width:1.4;stroke-dasharray:5 4}
+.hvavgtx{fill:var(--hv-tx);font-size:10.5px;font-weight:600;letter-spacing:.01em}
 .sp-base{stroke:var(--hv-base);stroke-width:1}
 .sp-line{stroke:var(--hv-line);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .sp-ring{fill:var(--hv-ring)}
@@ -723,7 +758,7 @@ html[data-skin="sg-dark"]{
   --hair:rgba(255,255,255,.07); --hair-2:rgba(255,255,255,.14);
   --tint:rgba(79,233,242,.12); --tint-2:rgba(79,233,242,.07); --hot:#c8ff6a;
   --bar-dim:rgba(94,238,246,.30); --bar-track:rgba(120,180,220,.14);
-  --hv-bar:#4fe9f2; --hv-avg:rgba(160,240,248,.45); --hv-base:rgba(160,240,248,.16);
+  --hv-bar:#4fe9f2; --hv-avg:rgba(160,240,248,.85); --hv-base:rgba(160,240,248,.16); --hv-tx:rgba(200,250,255,.95);
   --hv-line:rgba(160,240,248,.82); --hv-ring:#071021;
 }
 html[data-skin="sg-dark"] body{background:
@@ -731,7 +766,7 @@ html[data-skin="sg-dark"] body{background:
   radial-gradient(1100px 760px at 96% 106%, rgba(104,90,240,.32) 0%, rgba(104,90,240,0) 60%),
   radial-gradient(700px 520px at 96% 0%, rgba(60,140,255,.20) 0%, rgba(60,140,255,0) 60%),
   linear-gradient(180deg,#071021 0%,#04070f 52%,#030509 100%)}
-html[data-skin="sg-dark"] .tray,
+html[data-skin="sg-dark"] .tray{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 html[data-skin="sg-dark"] .p5tray{background:linear-gradient(180deg,var(--tray-a) 0%,var(--tray-b) 100%);
   border:1px solid rgba(255,255,255,.07);
   box-shadow:0 0 0 1px rgba(255,255,255,.03), 0 60px 120px -40px rgba(0,0,0,.9),
@@ -828,20 +863,25 @@ html.fit{zoom:var(--k,1)}
 html.fit,html.fit body{height:100%}
 html.fit body{min-height:0;overflow:hidden;display:flex;flex-direction:column}
 html.fit .topbar{flex:none;height:56px}
-body.view-day .topbar{display:none}
+/* 今日视图保留顶栏 banner：点 7 天 / 30 天 / 自定义就切回对应区间 */
 html.fit .loadbar{top:56px}
 html.fit .modal:not(.day-modal){max-height:calc(var(--vh)*.86)}
 html.fit #setModal{width:min(760px,calc(var(--vw)*.94))}
 html.fit #dpModal{width:min(460px,calc(var(--vw)*.94))}
 html.fit #drw{max-width:calc(var(--vw)*.93)}
 /* ===== 全屏自适应（2026-12-21 第三版）：桌面宽屏铺满视口；每日详情改为整页视图 ===== */
-/* --- 每日详情：大窗口居中 1440×810 卡片；小窗口铺满视口 --- */
-.modal.day-modal{left:0;top:0;width:calc(var(--vw)*1);height:calc(var(--vh)*1);max-height:none;border-radius:0;border:0;transform:none}
-html.fit .modal.day-modal{left:calc((var(--vw) - 1440px)/2);top:calc((var(--vh) - 810px)/2);width:1440px;height:810px}
+/* --- 第六版：「今日」/每日详情不再是弹窗：直接在首页主视觉位置就地换成今日九格，没有遮罩、没有弹出动画；
+       顶栏保留，点 7 天 / 30 天 / 自定义即切回总览；大窗口下是在 1440×810 画布内居中的卡片，小窗口占满 --- */
+.modal.day-modal{position:static;left:auto;top:auto;width:100%;max-width:none;height:auto;max-height:none;border-radius:0;border:0;transform:none;opacity:1;pointer-events:auto;box-shadow:none;display:none;transition:none;z-index:auto}
+body.view-day .modal.day-modal{display:flex}
+body.view-day .wrap,html.fit body.view-day .wrap{display:none}
+html.fit .modal.day-modal{flex:none;width:1440px;height:810px;margin:auto;overflow:hidden}
+html.fit body.view-day .modal.day-modal{display:flex}
 html.fit.bigview .modal.day-modal{border-radius:34px;border:1px solid var(--line);box-shadow:0 30px 80px -30px rgba(30,24,14,.45)}
 html.fit.bigview[data-theme="dark"] .modal.day-modal{border-color:rgba(255,255,255,.06);box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
 .modal.day-modal.on{transform:none;opacity:1;pointer-events:auto}
-body.view-day{overflow:hidden}
+body.view-day{overflow:auto}
+html.fit body.view-day{overflow:hidden}
 .dback{position:absolute;left:clamp(10px,calc(var(--dw)*.012),18px);top:clamp(10px,calc(var(--dh)*.014),16px);height:32px;padding:0 13px 0 10px;
   display:inline-flex;align-items:center;gap:6px;border:1px solid var(--hair);border-radius:999px;
   background:var(--tile);color:var(--sub);font-size:11.5px;cursor:pointer;
@@ -879,7 +919,7 @@ html[data-skin="sg-dark"] .dback{background:rgba(18,32,52,.8);border-color:rgba(
 
   /* 首页：主卡片 1384×726 设计尺寸居中（大窗口不放大、只居中；小窗口由 html zoom 等比缩小） */
   html.fit .wrap{flex:1;min-height:0;max-width:none;height:auto;display:flex;align-items:center;justify-content:center;padding:14px 28px}
-html.fit .tray{flex:none;width:1384px;height:726px;max-width:100%;max-height:100%;display:flex;flex-direction:column;padding:clamp(10px,calc(var(--dw)*.011),20px);border-radius:clamp(24px,calc(var(--dw)*.022),40px)}
+html.fit .tray{flex:none;width:1384px;height:726px;max-width:100%;max-height:100%;display:flex;flex-direction:column;padding:0;border-radius:0}
 html.fit .bento{flex:1;min-height:0;grid-template-rows:minmax(0,1fr) minmax(0,.78fr) minmax(0,1.47fr) minmax(0,.93fr)}
 html.fit .tile{padding:clamp(12px,calc(var(--dh)*.018),18px) clamp(14px,calc(var(--dw)*.014),20px);border-radius:clamp(16px,calc(var(--dw)*.014),20px)}
 html.fit .bt-hero{padding:clamp(14px,calc(var(--dh)*.02),22px) clamp(18px,calc(var(--dw)*.02),28px) clamp(4px,calc(var(--dh)*.08),8px)}
@@ -888,11 +928,15 @@ html.fit .bt-hnum .un{font-size:clamp(26px,calc(var(--dw)*.022),54px)}
 html.fit .bt-ratio{padding:clamp(12px,calc(var(--dh)*.018),18px) clamp(12px,calc(var(--dw)*.013),18px)}
 html.fit .bt-pbig{font-size:clamp(34px,calc(var(--dw)*.031),78px);margin-top:clamp(12px,calc(var(--dh)*.024),24px)}
 html.fit .bt-pbig small{font-size:clamp(16px,calc(var(--dw)*.015),36px)}
+html.fit .bt-rnum{font-size:clamp(26px,calc(var(--dw)*.026),42px)}
+html.fit .bt-rsub{font-size:clamp(10px,calc(var(--dw)*.008),13px)}
 html.fit .bt-psub, html.fit .bt-palt{font-size:clamp(10px,calc(var(--dw)*.86),13px)}
 html.fit .bt-sval{font-size:clamp(22px,calc(var(--dw)*.019),46px)}
 html.fit .bt-ssub{font-size:clamp(9.5px,calc(var(--dw)*.08),12px)}
-html.fit .bt-lvcell .v{font-size:clamp(15px,calc(var(--dw)*.013),30px)}
-html.fit .bt-lvcell .k{font-size:clamp(10px,calc(var(--dw)*.82),13px)}
+html.fit .bt-lv-avg{font-size:clamp(18px,calc(var(--dw)*.017),34px)}
+html.fit .bt-lv-sub, html.fit .bt-lv-sub b{font-size:clamp(9.5px,calc(var(--dw)*.8),12.5px)}
+html.fit .bt-lv-tag{font-size:clamp(9px,calc(var(--dw)*.75),11px)}
+html.fit .bt-lvcard{padding:clamp(10px,calc(var(--dh)*.014),16px) clamp(12px,calc(var(--dw)*.012),18px)}
 html.fit .bt-models{--mrow:clamp(30px,calc(var(--dh)*.042),46px)}
 html.fit .bt-mrow{height:var(--mrow,32px);grid-template-columns:22px minmax(0,1fr) clamp(56px,calc(var(--dw)*.05),96px) clamp(40px,calc(var(--dw)*.03),58px) clamp(52px,calc(var(--dw)*.07),150px);gap:clamp(8px,calc(var(--dw)*.09),14px)}
 html.fit .bt-mtok{font-size:clamp(11.5px,calc(var(--dw)*.01),16px)}
@@ -904,7 +948,7 @@ html.fit .bt-lab{font-size:clamp(10px,calc(var(--dw)*.85),12.5px)}
   html.fit .modal.day-modal .modal-h.day-h{padding:clamp(10px,calc(var(--dh)*.015),18px) 64px clamp(6px,calc(var(--dh)*.011),12px)}
 html.fit .day-h2{margin-top:6px}
 html.fit .day-h3{margin-top:5px}
-html.fit .modal.day-modal .modal-b{padding:0 clamp(10px,calc(var(--dw)*.012),18px) clamp(10px,calc(var(--dh)*.015),18px);display:flex;flex-direction:column;overflow:auto}
+html.fit .modal.day-modal .modal-b{padding:0 clamp(10px,calc(var(--dw)*.012),18px) clamp(10px,calc(var(--dh)*.015),18px);display:flex;flex-direction:column;overflow:auto;flex:1;min-height:0}
 html.fit .p5tray{flex:1;min-height:0;display:flex;flex-direction:column;padding:clamp(10px,calc(var(--dw)*.011),18px);border-radius:clamp(22px,calc(var(--dw)*.02),34px)}
 html.fit .p5{flex:1;min-height:0;grid-template-columns:repeat(12,minmax(0,1fr));
     grid-template-rows:minmax(0,1fr) minmax(0,.78fr) minmax(0,1.25fr) minmax(0,.93fr) minmax(0,1.62fr);gap:clamp(10px,calc(var(--dw)*.01),16px)}
@@ -1036,12 +1080,16 @@ html.fit.dh-s .b5-d30t .b5-d30{height:100%;min-height:16px}
 <main class="tray">
    <div class="bento">
     <section class="tile bt-hero" id="heroCard" title="点击查看每日详情" role="button" tabindex="0" aria-label="打开每日详情">
+      <div class="bt-hdate"><span id="rangeTxt">—</span></div>
       <div class="bt-htop">
         <span class="bt-lab">区间 Token 用量</span>
-        <span class="bt-hpill"><i></i><span id="heroPeak">—</span></span>
+        <div class="bt-hstats">
+          <div class="bt-hstat"><span class="k">日均</span><b class="v" id="heroNote">—</b></div>
+          <div class="bt-hstat"><span class="k">峰值</span><b class="v"><span id="heroPeak">—</span><i class="d" id="heroPeakDay"></i></b></div>
+        </div>
       </div>
       <div class="bt-hnum" id="heroVal">—</div>
-      <div class="bt-hnote"><span id="heroNote">—</span><small id="rangeTxt"></small><span class="bt-hgo">每日详情 ›</span></div>
+      <div class="bt-hnote"><span id="heroSub"></span><span class="bt-hgo">每日详情 ›</span></div>
       <div class="bt-hchart"><svg id="heroSpark"></svg></div>
     </section>
 
@@ -1053,23 +1101,29 @@ html.fit.dh-s .b5-d30t .b5-d30{height:100%;min-height:16px}
     <section class="tile bt-wdh" id="wdhTile">
       <div class="bt-thead">
         <span class="bt-lab">日活</span>
-        <div class="live-leg"><span>少</span><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><i class="l5"></i><i class="l6"></i><i class="l7"></i><span>多</span></div>
+        <div class="live-leg"><span class="wdh-scope" id="wdhScope"></span><span>少</span><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><i class="l5"></i><i class="l6"></i><i class="l7"></i><span>多</span></div>
       </div>
       <svg id="wdhSvg" viewBox="0 0 565 168"></svg>
       <div class="live-empty" id="liveEmpty"></div>
     </section>
 
-    <section class="tile bt-live" id="liveTile">
-      <div class="bt-thead"><span class="bt-lab">作息</span></div>
-      <div class="bt-lvrow">
-        <div class="bt-lvcell"><div class="k">日均</div><div class="v" id="lvAvg">—</div></div>
-        <div class="bt-lvcell"><div class="k">日均活跃小时</div><div class="v" id="lvAvgH">—</div></div>
-        <div class="bt-lvcell"><div class="k">工作日日均</div><div class="v" id="lvWd">—</div></div>
-        <div class="bt-lvcell"><div class="k">工作日活跃小时</div><div class="v" id="lvWdH">—</div></div>
-        <div class="bt-lvcell"><div class="k">周末日均</div><div class="v" id="lvWe">—</div></div>
-        <div class="bt-lvcell"><div class="k">周末活跃小时</div><div class="v" id="lvWeH">—</div></div>
-      </div>
-    </section>
+    <div class="bt-livewrap" id="liveTile">
+      <section class="tile bt-lvcard">
+        <div class="bt-thead"><span class="bt-lab">作息 · 整体</span><span class="bt-lv-tag">按天平均</span></div>
+        <div class="bt-lv-avg" id="lvAvg">—</div>
+        <div class="bt-lv-sub"><span>日均活跃</span><b id="lvAvgH">—</b></div>
+      </section>
+      <section class="tile bt-lvcard">
+        <div class="bt-thead"><span class="bt-lab">工作日</span><span class="bt-lv-tag">周一至周五</span></div>
+        <div class="bt-lv-avg" id="lvWd">—</div>
+        <div class="bt-lv-sub"><span>日均活跃</span><b id="lvWdH">—</b></div>
+      </section>
+      <section class="tile bt-lvcard">
+        <div class="bt-thead"><span class="bt-lab">周末</span><span class="bt-lv-tag">周六、周日</span></div>
+        <div class="bt-lv-avg" id="lvWe">—</div>
+        <div class="bt-lv-sub"><span>日均活跃</span><b id="lvWeH">—</b></div>
+      </section>
+    </div>
 
     <section class="tile bt-models" id="modelTile">
       <div class="bt-thead">
@@ -1274,7 +1328,9 @@ function fitCanvas(){
     return;
   }
   // k = min(1, w/1440, h/810)：窗口比画布大 → k=1，主卡片保持最大尺寸居中；比画布小才整体等比缩小
-  var k=Math.min(1, w/FIT_W, h/FIT_H);
+  var day=document.body&&document.body.classList.contains('view-day');
+  // 今日视图顶栏保留：画布高度要把 56px banner 算进去，保证 810 高的九格在顶栏下完整可见
+  var k=Math.min(1, w/FIT_W, h/(day?FIT_H+56:FIT_H));
   if(!(k>0)) k=1;
   k=Math.max(0.3, k);
   r.classList.add('fit');
@@ -1324,8 +1380,10 @@ function renderHero(A){
   if(isEmptyTot(A)){
     document.getElementById('heroVal').innerHTML='还没有数据';
     var pk0=document.getElementById('heroPeak'); if(pk0)pk0.textContent='—';
-    var note0=document.getElementById('heroNote');
-    if(note0)note0.innerHTML='去「设置」探测本机 agent 或填扫描路径，再点「同步」 <a href="#" id="heroSetLink" style="color:var(--accent);text-decoration:underline;cursor:pointer">打开设置</a>';
+    var pkd0=document.getElementById('heroPeakDay'); if(pkd0)pkd0.textContent='';
+    var note0=document.getElementById('heroNote'); if(note0)note0.textContent='—';
+    var sub0=document.getElementById('heroSub');
+    if(sub0)sub0.innerHTML='去「设置」探测本机 agent 或填扫描路径，再点「同步」 <a href="#" id="heroSetLink" style="color:#a9c6e4;text-decoration:underline;cursor:pointer">打开设置</a>';
     var sp0=document.getElementById('heroSpark'); if(sp0)sp0.innerHTML='';
     var hl=document.getElementById('heroSetLink');
     if(hl)hl.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();openSet();});
@@ -1339,32 +1397,43 @@ function renderHero(A){
   var days=A.days||A.keys.length||1;
   var avg=days?A.tot/days:0;
 
-  // 顶部胶囊：峰值日
-  var pk=document.getElementById('heroPeak');
-  if(pk)pk.textContent=maxKey?('峰值 '+fmtS(max)+' · '+maxKey.slice(5).replace('-','/')):'—';
-
-  // 一行注脚：日均
+  // 右上角两个数：日均 + 峰值（峰值带日期）—— 原来日均在左下注脚、峰值在胶囊里
   var note=document.getElementById('heroNote');
-  if(note)note.innerHTML='日均 <b>'+avgTxt(avg)+'</b>';
+  if(note)note.textContent=avgTxt(avg);
+  var pk=document.getElementById('heroPeak');
+  if(pk)pk.textContent=maxKey?fmtS(max):'—';
+  var pkd=document.getElementById('heroPeakDay');
+  if(pkd)pkd.textContent=maxKey?('· '+maxKey.slice(5).replace('-','/')):'';
 
-  // 迷你柱：每天一根，峰值那根提亮；一条日均虚线当参照
+  // 左下注脚：最新一天（空态那句提示也写在这里）
+  var sub=document.getElementById('heroSub');
+  if(sub){
+    var lk=A.keys[A.keys.length-1];
+    sub.textContent='最新 '+lk.slice(5).replace('-','/')+' · '+fmtS((A.byDay[lk]||{}).tot||0);
+  }
+
+  // 迷你柱：每天一根，峰值那根提亮；右侧留出槽位给「日均」标注，柱子画在槽位左边
   var el=document.getElementById('heroSpark');
   var W=el.clientWidth||480, H=el.clientHeight||48;
+  var GUT=76;                                  // 右侧标注槽（够放「日均 1234.5万」）
+  var PW=Math.max(40, W-GUT);
   var n=A.keys.length||1;
-  var step=W/n, bw=Math.max(2,Math.min(16,step*0.62));
+  var step=PW/n, bw=Math.max(2,Math.min(18,step*0.62));
   var s='';
   A.keys.forEach(function(k,i){
     var v=A.byDay[k].tot, h=v?Math.max(1.5,v/max*H):0;
     if(!h)return;
-        s+='<rect x="'+(i*step+(step-bw)/2).toFixed(1)+'" y="'+(H-h).toFixed(1)+
+    s+='<rect x="'+(i*step+(step-bw)/2).toFixed(1)+'" y="'+(H-h).toFixed(1)+
       '" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="2" '+
-      'class="hvbar" opacity="'+(k===maxKey?'0.95':'0.36')+'"/>';
+      'class="hvbar" opacity="'+(k===maxKey?'0.96':'0.4')+'"/>';
   });
   if(avg>0){
     var yA=H-(avg/max)*H;
-    yA=Math.max(2,Math.min(H-2,yA));
-    s+='<line x1="0" y1="'+yA.toFixed(1)+'" x2="'+W+'" y2="'+yA.toFixed(1)+
+    yA=Math.max(11,Math.min(H-3,yA));
+    s+='<line x1="0" y1="'+yA.toFixed(1)+'" x2="'+W.toFixed(1)+'" y2="'+yA.toFixed(1)+
       '" class="hvavg"/>';
+    var ly=yA<14?yA+13:yA-5;
+    s+='<text x="'+W.toFixed(1)+'" y="'+ly.toFixed(1)+'" text-anchor="end" class="hvavgtx">日均 '+esc(avgTxt(avg))+'</text>';
   }
   el.setAttribute('viewBox','0 0 '+W+' '+H);
   el.innerHTML=s;
@@ -1392,14 +1461,12 @@ function renderWdh(A){
     labs = keys.map(function(k){ return k.slice(5).replace('-','/'); });
   }else{
     if(!M||M.length<7){
-      // 接口没给 wdh —— 多半是页面版本和服务端对不上，或者请求被缓存了旧响应。
-      // 以前这里静默隐藏，只留一张空卡片，看的人只会以为坏了、也说不清哪一步断的。
       el.innerHTML='';el.style.display='none';
       var box=document.getElementById('liveEmpty');
       if(box)box.innerHTML='日活数据没拿到：接口返回里没有 <b>wdh</b> 字段。<br>' +
         '按 Ctrl+Shift+R 强制刷新；还是这样，说明请求打到了旧接口（页脚那个端口号可以核对）。';
       if(el.parentNode&&el.parentNode.classList)el.parentNode.classList.add('empty');
-      fillLive(A);   // 六个数是另一个字段，能填先填上
+      fillLive(A);
       return;
     }
     rows = M; labs = wdn;
@@ -1408,48 +1475,55 @@ function renderWdh(A){
   el.style.display='';
   if(el.parentNode&&el.parentNode.classList)el.parentNode.classList.remove('empty');
 
+  // 着色口径提示（第六版）：色阶一直就是按「当前选定区间」算的（服务端 aggregate 只累加区间内的行，
+  // 每格均值/上下界都随区间重算），写在卡片上免得看着像按全部历史着色。
+  var sc=document.getElementById('wdhScope');
+  if(sc) sc.textContent=(state.range?'自定义区间':state.days===1?'今日':state.days==='all'?'全部':('近 '+state.days+' 天'))+'着色';
+
   var i,j;
-  // 色阶基准（2026-12-11 改）：不再拿区间最大值当分母——一格爆量会把整张图压成最浅一档。
-  // 照搬旧 Token 看板的定法：以「每格均值」为基准，下界 0.072×、上界 25.2×（比值 350，
-  // 跟旧版 avg×0.001 ~ avg×0.35 在 20 分钟粒度下等价），对数插值分七档，超过上界封顶。
-  // 用「每格均值」而不是「日均」，是为了同时适配周×时（多周累加）和日期×时两种矩阵。
+  // 色阶基准：以「每格均值」为基准，下界 0.072×、上界 25.2×，对数插值分七档。
   var sum=0, cells=n*24;
   for(i=0;i<n;i++)for(j=0;j<24;j++)sum+=rows[i][j];
   var base=sum/(cells||1);
   var LO=Math.log(0.072), SPAN=Math.log(25.2/0.072);
-  // 阈值（2026-12-18）：格子里的用量低于 0.072×均值（和色阶下界同一个数）就留空、
-  // 不染色。噪声格子里只有零星几次请求，染出来会假装「这个点也在干活」。
   var MINV=base*0.072;
 
-  // 日期标签「12/10」比「一」宽，左边要多留一截，不然第一个格子会压上去
-  var cw=20, chg=20, gap=2.4, lw=byDate?42:30, top=14;
-  var W=lw+24*cw+23*gap, H=top+n*chg+(n-1)*gap;
+  // 尺寸按 SVG 实际可用宽高实时算（第六版）：格子铺满整卡宽度，不再用固定的 565 宽 viewBox
+  // 被等比居中后左右各留一大片空白；格子高度上限为宽度的 1.15 倍，多出来的高度上下居中。
+  var W=el.clientWidth||0, H=el.clientHeight||0;
+  if(!(W>=120&&H>=40)){ fillLive(A); return; }   // 今日视图里首页藏起来了量不到尺寸；切回总览时会重画
+  var gap=3, lw=byDate?40:28, top=14;
+  var cw=(W-lw-23*gap)/24; if(cw<4) cw=4;
+  var availH=H-top;
+  var chg=(availH-(n-1)*gap)/n;
+  if(chg>cw*1.15) chg=cw*1.15;
+  if(chg<3) chg=3;
+  var gridH=n*chg+(n-1)*gap;
+  var y0=top+Math.max(0,(availH-gridH)/2);
   var s='';
-  // 小时刻度 0/6/12/18/24，标满 24 个会糊成一片。
-  // 24 落在右边界（最后一格的右边缘）上并右对齐，跟左边那个 0 才对称 —— 以前缺这一格。
+  // 小时刻度 0/6/12/18/24；24 落在右边界上并右对齐
   [0,6,12,18,24].forEach(function(h){
     var x=h===24?W:lw+h*(cw+gap);
     s+='<text x="'+x.toFixed(1)+'" y="10" font-size="8.5" fill="var(--faint)"'+
       (h===24?' text-anchor="end"':'')+'>'+(h<10?'0':'')+h+'</text>';
   });
+  var rx=Math.min(4,Math.max(2,cw*0.16));
   for(i=0;i<n;i++){
-    s+='<text x="'+(lw-8)+'" y="'+(top+i*(chg+gap)+chg-6).toFixed(1)+
+    s+='<text x="'+(lw-7).toFixed(1)+'" y="'+(y0+i*(chg+gap)+chg/2+3.2).toFixed(1)+
       '" font-size="'+(byDate?8.5:9)+'" fill="var(--faint)" text-anchor="end">'+labs[i]+'</text>';
     for(j=0;j<24;j++){
       var v=rows[i][j];
-      // 对数插值：t=0 是最浅一档的底, t=1 就封顶。空格子单独一档（画成 --line 的灰）。
       var t=base?((Math.log(v/base)-LO)/SPAN):0;
       if(!(t>0))t=0; if(t>1)t=1;
       var lv=(!v||v<MINV)?0:Math.min(7,Math.max(1,1+Math.floor(t*7)));
-      s+='<rect class="wc lv'+lv+'" x="'+(lw+j*(cw+gap)).toFixed(1)+'" y="'+(top+i*(chg+gap)).toFixed(1)+
-        '" width="'+cw+'" height="'+chg+'" rx="2.5"/>';
+      s+='<rect class="wc lv'+lv+'" x="'+(lw+j*(cw+gap)).toFixed(2)+'" y="'+(y0+i*(chg+gap)).toFixed(2)+
+        '" width="'+cw.toFixed(2)+'" height="'+chg.toFixed(2)+'" rx="'+rx.toFixed(1)+'"/>';
     }
   }
   el.setAttribute('viewBox','0 0 '+W.toFixed(1)+' '+H.toFixed(1));
   el.innerHTML=s;
 
-  // 右侧六个数字全部由后端算好再下发（2026-12-11 改版）：按日的小时明细不出服务端，
-  // 否则「每天 × 每小时」那份作息表又能拼回来。这里只负责填。
+  // 右侧六个数字全部由后端算好再下发，这里只负责填。
   fillLive(A);
 }
 
@@ -1486,12 +1560,16 @@ function renderKpis(A){
   var ce=inp?ch/inp*100:0;
   var miss=Math.max(0,inp-ch);
 
+  // 缓存命中率：环形仪表（第六版）—— 弧长 = 命中率，圆心是数字 + 未命中量
+  var RC=2*Math.PI*48, rp=Math.max(0,Math.min(100,ce));
   document.getElementById('hitTile').innerHTML=
     '<div class="bt-ptop"><i></i>缓存命中率</div>'+
-    '<div class="bt-pbig">'+ce.toFixed(1)+'<small>%</small></div>'+
-    '<div class="bt-psub">未命中 '+fmtS(miss)+'</div>'+
-    '<div class="bt-palt"><span>命中 <b>'+ce.toFixed(1)+'%</b></span><span>未命中 <b>'+(100-ce).toFixed(1)+'%</b></span></div>'+
-    '<div class="bt-hbar"><i style="width:'+Math.min(100,ce).toFixed(1)+'%"></i></div>';
+    '<div class="bt-ring"><svg viewBox="0 0 120 120" aria-hidden="true">'+
+      '<circle class="trk" cx="60" cy="60" r="48"/>'+
+      '<circle class="arc" cx="60" cy="60" r="48" transform="rotate(-90 60 60)" stroke-dasharray="'+(rp/100*RC).toFixed(2)+' '+RC.toFixed(2)+'"/>'+
+    '</svg><div class="bt-ringc"><div class="bt-rnum">'+ce.toFixed(1)+'<small>%</small></div>'+
+    '<div class="bt-rsub">未命中 '+fmtS(miss)+'</div></div></div>'+
+    '<div class="bt-palt"><span>命中 <b>'+ce.toFixed(1)+'%</b></span><span>未命中 <b>'+(100-ce).toFixed(1)+'%</b></span></div>';
 
   document.getElementById('sessTile').innerHTML=
     '<div class="bt-lab">会话</div>'+
@@ -1505,14 +1583,18 @@ function renderKpis(A){
     '<div class="bt-ssub">日均 '+nf((A.turns/days)||0)+' 轮</div>'+
     miniBars(A,'turn');
 
-  var ioShare=(inp+out)?inp/(inp+out)*100:0;
+  // 输入/输出比：双行对比条（第六版）—— 两行同一把尺，输入满格、输出按 输出/输入 画
+  var ioShare=(inp+out)?inp/(inp+out)*100:0, ioOut=100-ioShare;
+  var outPct=inp?Math.min(100,out/inp*100):0;
   document.getElementById('ioTile').innerHTML=
     '<div class="bt-io-l"><div class="bt-lab">输入 / 输出比</div>'+
       '<div class="bt-sval">'+(out?Math.round(inp/out):0)+':1</div></div>'+
-    '<div class="bt-io-r"><div class="bt-hbar bt-iobar">'+
-      '<i style="width:'+ioShare.toFixed(1)+'%"></i>'+
-      '<i class="out" style="width:'+(100-ioShare).toFixed(2)+'%"></i></div>'+
-      '<div class="bt-hcap"><span>输入 <b>'+fmtS(inp)+'</b></span><span>输出 <b>'+fmtS(out)+'</b></span></div></div>';
+    '<div class="bt-io-r">'+
+      '<div class="bt-iorow"><span class="k">输入</span><div class="trk"><i class="in" style="width:100%"></i></div>'+
+        '<span class="v">'+fmtS(inp)+'<em>'+ioShare.toFixed(1)+'%</em></span></div>'+
+      '<div class="bt-iorow"><span class="k">输出</span><div class="trk"><i class="out" style="width:'+Math.max(outPct,1.2).toFixed(1)+'%"></i></div>'+
+        '<span class="v">'+fmtS(out)+'<em>'+ioOut.toFixed(1)+'%</em></span></div>'+
+    '</div>';
 }
 
 // 一个模型一个色，卡片、图例、堆叠图三处都查这张表，所以「同一个模型永远是同一个颜色」。
@@ -1921,7 +2003,7 @@ function renderAll(){
     if(mt)mt.innerHTML='<div class="dnote">还没有用量数据。点右上角「设置」检查本机来源，或先点「同步」。</div>';
     var mh=document.getElementById('modelHint'); if(mh)mh.textContent='—';
     var we=document.getElementById('liveEmpty'); if(we)we.textContent='还没有数据。';
-    var hb=document.getElementById('hitTile'); if(hb)hb.innerHTML='<div class="bt-ptop"><i></i>缓存命中率</div><div class="bt-pbig" style="color:var(--faint)">—</div>';
+    var hb=document.getElementById('hitTile'); if(hb)hb.innerHTML='<div class="bt-ptop"><i></i>缓存命中率</div><div class="bt-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="48"/></svg><div class="bt-ringc"><div class="bt-rnum" style="color:var(--faint)">—</div></div></div>';
     var se=document.getElementById('sessTile'); if(se)se.innerHTML='<div class="bt-lab">会话</div><div class="bt-sval" style="color:var(--faint)">—</div>';
     var tu=document.getElementById('turnTile'); if(tu)tu.innerHTML='<div class="bt-lab">轮次</div><div class="bt-sval" style="color:var(--faint)">—</div>';
     var ioe=document.getElementById('ioTile'); if(ioe)ioe.innerHTML='<div class="bt-io-l"><div class="bt-lab">输入 / 输出比</div><div class="bt-sval" style="color:var(--faint)">—</div></div>';
@@ -2339,10 +2421,11 @@ function stepDay(dir){
 }
 function openDaily(){
   if(!A)return;
+  // 今日视图：不是弹窗 —— 就地占首页主视觉位置（.wrap 隐藏、九格显示），顶栏 banner 保留
   modalOpen=true;
   document.body.classList.add('view-day');
   modal.classList.add('on');
-  if(mScrim) mScrim.classList.add('on');
+  fitCanvas();
   DAYSTATE.expand=false;
   var keys=A.keys||[];
   var k=(DAYSTATE.day&&keys.indexOf(DAYSTATE.day)>=0)?DAYSTATE.day:(keys.length?keys[keys.length-1]:null);
@@ -2352,12 +2435,21 @@ function openDaily(){
   var mb=modal.querySelector('.modal-b'); if(mb) mb.scrollTop=0;
   if(k) loadDay(k);
 }
+// 从今日视图切到别的区间（7 天 / 30 天 / 自定义）：直接退出今日视图，不还原任何旧状态
+function exitDay(){
+  if(!modalOpen) return;
+  modalOpen=false; todayPrev=null;
+  document.body.classList.remove('view-day');
+  modal.classList.remove('on');
+  fitCanvas();
+}
 function closeDaily(){
+  if(!modalOpen) return;
   modalOpen=false;
   document.body.classList.remove('view-day');
   modal.classList.remove('on');
-  if(mScrim) mScrim.classList.remove('on');
-  // 从「今日」进来的：把首页还原成进来前的区间（并把当时那份数据立刻画回去，不闪单天）
+  fitCanvas();
+  // 「返回总览」：从「今日」进来的，回到进来前的区间（把当时那份数据立刻画回去，不闪单天）
   if(todayPrev){
     var p=todayPrev; todayPrev=null;
     state.days=p.days; state.range=p.range;
@@ -2380,7 +2472,6 @@ document.getElementById('heroCard').addEventListener('keydown',function(e){
   if(e.key==='Enter'||e.key===' '){e.preventDefault();openDaily();}
 });
 document.getElementById('modalClose').addEventListener('click',closeDaily);
-mScrim.addEventListener('click',closeDaily);
 
 // ── 交互 ────────────────────────────────────────────────
 document.getElementById('mgrid').addEventListener('click',function(e){
@@ -2432,13 +2523,13 @@ function setDayOn(v){
 }
 function applyCustomRange(){
   var sv=dpStart.value, ev=dpEnd.value;
-  if(!sv&&!ev){ state.range=null; detailCache={}; setDayOn('custom'); closeDp(); draw(); return; }
+  if(!sv&&!ev){ state.range=null; detailCache={}; setDayOn('custom'); exitDay(); closeDp(); draw(); return; }
   var s = sv? new Date(sv+'T00:00:00').getTime() : DATA_MIN.getTime();
   var e = ev? new Date(ev+'T00:00:00').getTime()+864e5 : (DATA_MAX.getTime()+864e5);
   var lo=Math.min(s,e), hi=Math.max(s,e);
   var rg={from:Math.max(lo,DATA_MIN.getTime()),to:Math.min(hi,DATA_MAX.getTime()+864e5)};
   if(rg.to<=rg.from){ dpMsgSet('结束日期要晚于开始日期'); return; }
-  state.range=rg; detailCache={}; setDayOn('custom'); closeDp(); draw();
+  state.range=rg; detailCache={}; setDayOn('custom'); exitDay(); closeDp(); draw();
 }
 if(dpModal){
   document.getElementById('dpClose').addEventListener('click',closeDp);
@@ -2447,25 +2538,30 @@ if(dpModal){
   dpScrim.addEventListener('click',closeDp);
   document.addEventListener('keydown',function(e){ if(e.key==='Escape' && dpOpen) closeDp(); });
 }
-var todayPrev=null;   // 点「今日」前的首页区间（关掉今日页时原样还原，不留「只有一天」的首页）
+var todayPrev=null;   // 点「今日」前的首页区间（「返回总览」时原样还原，不留「只有一天」的首页）
 document.querySelectorAll('#dayPick [data-d]').forEach(function(b){
   b.addEventListener('click',function(){
     var dv=b.getAttribute('data-d');
     if(dv==='custom'){ openDp(); return; }
     if(dv==='1'){
-      // 「今日」= 直接进入今日详情页：首页不切成单天，关掉时回到原来的 7 天 / 30 天 / 自定义
+      // 「今日」= 就地换成今日视图（不是弹窗）：顶栏保留，主视觉直接换成今日九格；
+      // 点 7 天 / 30 天 / 自定义 就按正常区间切回总览，不需要「弹出/退回」。
+      var tday=dk(new Date());
+      if(modalOpen && DAYSTATE.day===tday) return;
       if(!modalOpen && !todayPrev) todayPrev={days:state.days, range:state.range, A:A};
       setDayOn('1');
       state.days=1;
       state.range=null;
       detailCache={};
-      draw().then(function(){ DAYSTATE.day=dk(new Date()); openDaily(); });
+      modalOpen=true; document.body.classList.add('view-day'); modal.classList.add('on'); fitCanvas();
+      draw().then(function(){ DAYSTATE.day=tday; openDaily(); });
       return;
     }
     setDayOn(dv);
     state.days=+dv;
     state.range=null;
     detailCache={};
+    exitDay();
     draw();
   });
 });
@@ -2498,7 +2594,7 @@ function applySkin(id){
 
 // 页脚标出「实际连的地址 + 页面版本」。排查「改了不生效」这类问题时，
 // 看一眼页脚就知道对面跑的是哪个端口、哪一版，不用猜。
-var PAGE_VER='1222q';
+var PAGE_VER='1222s';
 (function(){var e=document.getElementById('pageVer');
   if(e)e.textContent=(location.host||'127.0.0.1:3081')+' · v'+PAGE_VER;})();
 
