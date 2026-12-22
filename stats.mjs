@@ -41,7 +41,8 @@ export function aggregate(rows, fromMs, toMs, opts = {}) {
   const dayIdx = new Map(keys.map((k, i) => [k, i]));
   const byDay = {};
   // ss/st 是临时集合，循环结束后折成 sess/turn 两个数字
-  for (const k of keys) byDay[k] = { tot: 0, m: {}, ss: new Set(), st: new Set() };
+  // inp/out/ch 是逐日的输入 / 输出 / 缓存命中 token（2026-12-22 起）：逐日输入输出比折线要用
+  for (const k of keys) byDay[k] = { tot: 0, m: {}, ss: new Set(), st: new Set(), inp: 0, out: 0, ch: 0 };
 
   const byModel = new Map();
   const sess = new Set();
@@ -82,6 +83,7 @@ export function aggregate(rows, fromMs, toMs, opts = {}) {
     if (!hArr) { hArr = new Array(24).fill(0); hourByDay.set(day, hArr); }
     hArr[dt.getHours()] += tk;
     d.tot += tk;
+    d.inp += r.in_tok; d.out += r.out_tok; d.ch += r.cache_hit;
     const mid = norm(r.model);
     d.m[mid] = (Object.prototype.hasOwnProperty.call(d.m, mid) ? d.m[mid] : 0) + tk;
     if (r.session) d.ss.add(r.session);
