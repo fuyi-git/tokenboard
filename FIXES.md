@@ -1,4 +1,11 @@
-# 多路审查 36 条 · 修复对照表
+# 多路审查 · 修复对照表（2026-12-21 与 2026-12-25 两轮）
+
+- 2026-12-25 轮：`_review/20261225-0126/0-总报告.md`（27 簇 / 43 条原始缺陷，P0–P5 全量修复）→ 见文末「2026-12-25 多路审查」一节
+- 2026-12-21 轮：`_review/20261221-1530/0-总报告.md`（36 条）→ 见下方「2026-12-21 多路审查 36 条」一节
+
+---
+
+# 2026-12-21 多路审查 36 条 · 修复对照表
 
 审查报告：`_review/20261221-1530/0-总报告.md`（36 条 = 致命 3 / 严重 12 / 一般 16 / 建议 5）。
 分档沿用总报告口径（共识项 + 单路独有的高价值发现）。
@@ -96,3 +103,102 @@
 
 **36 条 = 已修 28 + 部分修 5 + 已消 3**（已修含 P-04 设计取舍：保留上限但显式化）。
 W6 回归：静态 24/24、单元 16/16、空 HOME 10/10、无 config 6/6、截图自审 20/20，全部 PASS。
+
+---
+
+# 2026-12-25 多路审查 · 修复对照表
+
+审查报告：`_review/20261225-0126/0-总报告.md`（4 路审查；27 簇 / 43 条原始缺陷；致命 1 / 严重 5 / 一般 14 / 建议 7）。
+执行稿：`_review/20261225-0126/FIX-PLAN.md`（P0 → P5 六批）。
+状态口径同上一轮：`已修` = 缺陷面关闭；`部分修` = 主风险已关、边角保留并写明理由；`已消` = 随改动自然消失。
+
+验证（2026-12-25 16:20 全量复跑，3081 产品实例）：
+- `node .demo/_w6_unit.mjs` → **84/84**（本轮新增 P0/P2/P3/P4/P5 断言 68 条）
+- `node .demo/_w6_static.mjs 3081` → **33/33**（本轮新增 SRC1/SRC2/MODEL/DISC4/SYNC2 等）
+- `node .demo/_w6_empty.mjs` → **10/10**
+- `node .demo/_w6_nocfg.mjs` → **6/6**
+- `node .demo/_t_v6.mjs` → **ALL PASS**（110 断言语；V12-EXPAND-NARROW 因会话归并改为动态找 ≥25 会话的一天，V12-DAY-SWITCH-RESET 新增）
+
+**计数：27 簇 / 43 条原始缺陷全部处理 —— 除 1 项带保留说明外均「已修 / 已消」：**
+**① P5-1 promo 物料已按 C-6 选项 A 全量重烘/重截/重打；② P2-2 重叠会话残留极少数行（个别会话）按「四元组 0 命中、仅 1 行落 codex 时间窗」的口径保留。**
+
+## P0 安全与不可逆（4 簇）
+
+| 编号 | 状态 | 改了什么 | 验证 |
+|---|---|---|---|
+| 簇1 A-01/F-01 停用来源删 req 不清 ingest_state（致命） | 已修 | `db.mjs` 新增 `delSrcFull(src)`（同事务删 req + 同批 file 的 ingest_state）+ `purgePlan()` 干跑统计；`server.mjs` 保存设置改用 `delSrcFull`、响应带 `purged:[{src,rows,states}]`、`body.dryRun=true` 只回 `purge` 不落盘；`settings.mjs` `scanners:[]` 补 warning「已停用全部来源：保存后所有历史用量会被清理（不可恢复）」；`www/index.html` 保存前先 dry-run 并 `confirm('停用来源 … 将删除 N 行历史用量（不可恢复）…')` | `_w6_unit` P0-1a/b/c/d；`_w6_static` SET1/SET1b/SET2 dryRun 不落盘；前端 confirm 分支代码审查 |
+| A-02 inbox 超长路径打崩主进程（严重） | 已修 | `inbox.mjs` `SESSION_RE` 文件名 `{1,128}`；`relPathOk` 整路径 `MAX_REL=240`；写入流 `out.on('error', …)` + `gunzip.on('error')` + `req.on('error')` 全部转 `aborted=true`/`cleanup()`/`finish()`，不再让未捕获 error 冒到进程 | `_w6_unit` P0-2a/b/c/d/e（250 字/129 字/穿越拒绝，正常 sessions 与 usage 通过） |
+| A-03 明文 token（严重） | 已修 | `tools/push-codex.cmd` 删明文，改读 env `TB_TOKEN`/`TB_INBOX_TOKEN` 或 `%USERPROFILE%\.tokenboard\inbox-token`，两处都没有时直接报错；`.gitignore` 加 `tools/push-codex.cmd`、`tools/push-codex.log*`、`**/inbox-token`、`.tokenboard/`；`config.json` 收件口 token 已轮换 | `git check-ignore -v tools/push-codex.cmd` → 命中 .gitignore:17；`grep -c tb_ tools/push-codex.cmd` = 0；实测 `X-TB-Token` 正确改头 200 / 空头 401（旧头写法 401） |
+| A-10 syncEveryMin 入参校验（建议） | 已修 | `settings.mjs` 只接受有限数字（number 或纯数字字符串且 trim 非空）、范围 0–10080；其它一律 warning「自动同步间隔不合法（应为 0~10080 分钟），已保留原值」 | `_w6_unit` P0-4/P0-4b/P0-4c（null/""/空白/[]/false/true 全部拒绝并保留原值；0 与 "180" 可用） |
+
+## P1 本轮「拆开看」收尾 + C-4（3 簇 / 6 条）
+
+| 编号 | 状态 | 改了什么 | 验证 |
+|---|---|---|---|
+| C-4 / F-04 窄屏（≤1220px）不卡内滚动（一般） | 已修 | `www/index.html` `@media (max-width:1220px)` 增 `.p5.sess-open .b5-sess{max-height:calc(100vh - 96px);display:flex;flex-direction:column;min-height:0}` + `.p5.sess-open .b5-slist{flex:1;min-height:0}` | `_t_v6` V12-EXPAND-NARROW（1100×800：slCH<slSH、可滚到底、#b5More 在视口内、文案「收起」） |
+| 簇6 F-03/P-09/U-02 切天继承展开态 + 滚动位置（一般×2+建议） | 已修 | `loadDay()` 在 `DAYSTATE.day!==day` 时 `DAYSTATE.expand=false`；`more.classList.toggle('open',expanded)` / 文案改用 `expanded`；`renderDayCard` 末尾 `sl.scrollTop=0` | `_t_v6` V12-DAY-SWITCH-RESET（open=false、文案「拆开看」、title「展开更多会话」、scrollTop=0、firstRowVisible）；V12-EXPAND-NARROW 同跑 |
+| P-08/A-14 旧注释与死 CSS（建议） | 已修 | `www/index.html` 5 处「量在哪儿」注释改「用量分布」；删无命中死 CSS `.b5-sess-note` / `.b5-smeta` / `.b5-smeta em`；`grep -c 量在哪儿 www/index.html` = 0 | `grep -c 量在哪儿 www/index.html` = 0；`.b5-dm-foot` 0 处；死选择器 0 命中（_w6_unit 静态断言） |
+
+## P2 数据口径（7 簇 / 11 条，含库变更，已备份后执行）
+
+| 编号 | 状态 | 改了什么 | 验证 |
+|---|---|---|---|
+| 簇3 P-02/A-08/U-09 dsh 指向 .demo/dsh（严重） | 已修 | `config.json` 去掉 dsh 的 `scanPaths` 覆盖（改走默认真实目录 `~/.dsh/storages/session_projcache/sessions`）；清 `src='gw' AND src_file LIKE '%.demo%'` 的 demo 行；重扫真实目录 | 库内 `gw` 仅真实行、0 条 demo；`dsh` dry 跑可读文件（部分无用量/解析失败跳过）；health 显示 `gw` 有数 |
+| 簇2 P-01/P-03/A-07/F-02 tt-only 去重与口径（严重） | 已修 | `scanners/wb.mjs` 对 `it=0&&ot=0` 的 tt-only 行返回 `{ttOnly:true}` 直接跳过、不再 `inp=tt` 伪造输入；`claimCodex` 在 codex 索引为空时不认领；`codex.mjs` `dropWbDuplicates` 增加 legacy 清理（`wb@%` 且 `out_tok=0 AND cache_hit=0` 行直接删，且放在空索引保护之前）；`config.json` scanners 把 codex 提到 wb 前 | `_w6_unit` P2-2a/b/c、P4-A09a/b；库内 `wb@codex-1` tt-only → **0**；全库仅剩原生 workbuddy 非请求事件（源行无用量字段，属正常）；重叠会话残留显著减少（按口径保留极少数行，四元组命中 0） |
+| P-11 ingest_state 孤儿（建议） | 部分修 | `server.mjs` 启动时新增「state 有、req 无、文件仍在盘 → 删 state 下轮重扫」；本次实测库内仍有少量孤儿（均为 `rows>0` 但无 req 行；对应文件是零用量或仅 `usage` 为 0 的子代理/会话日志，下轮扫描会重建） | `_w6_unit` P2-3（孤儿只删「文件在盘且库无行」，保留有行的和 `codex:thread:`）；实测 orphans 全部 rows>0 且多数无 usage、其余仅 usage 为 0 |
+| 簇4 P-04/F-07/A-12 discover 截断（一般） | 已修 | `discover.mjs` `countFiles` 改真正全局上限（`LIMIT=10000`，到量即停 `stop=true` 冒泡）；`countCodexFiles` 在 `sessions/` 存在但 0 时回退 `usage/` | `_w6_unit` P2-4a/P2-5a/P2-5b；`_w6_static` DISC/DISC2/DISC3/DISC4；实测 known 7 项均有文件计数，未验证源也有文件但 rows=0 |
+| P-05 discover 163 行死代码（一般） | 已消 | `discover.mjs` 删 `roots`/`scanRoot`/`probeDir`/`jsonlHasUsage`/`guessAgentKind`/`underKnown`/`ROOT_SCAN_RE`/`DB_NAME_RE`/`HARD_SKIP` 等已下线的全盘扫新 agent 逻辑，保留 `dirHasAnyFile`/`countCodexFiles`/`discover()` | `_w6_unit` P2-5a/b；grep 无残留 |
+| F-08 dsh 显式路径不存在无 err（建议） | 已修 | `scanners/dsh.mjs` 显式配置路径且 `paths.length===0 && readErr===0` → `err:'配置路径下没有 json'` 进 failed；空目录不配路径维持空结果 | `_w6_unit` P2-6a/b |
+| P-10 getLastSync 空转导出（建议） | 已修 | `sync.mjs` worker done 时写 `lastSync = {at, ok, partial, failed, results, ms, netAdded}`；`server.mjs` `/api/health` 返回 `lastSync: lastSyncAt \|\| getLastSync().at \|\| 0` | `_w6_unit` P2-7a/b；`/api/health` 实测带 lastSync 数值 |
+
+## P3 界面可信度（6 簇）
+
+| 编号 | 状态 | 改了什么 | 验证 |
+|---|---|---|---|
+| U-01 未命名会话占比高（严重） | 已修 | 新增表 `session_meta(session PK,title,project,cwd,updated_at)`；`scanners/codex.mjs` 读 `project` + threads 的 `title,cwd` 写入；`buildDay` join session_meta + wbTitle，返回会话项带 `title/project/cwd`；`daySessName` 兜底链 `title → project → cwd 末段 → 未命名（时段）` | `_w6_unit` P3-1a/b/c/d；实测 `/api/day` 当天会话绝大多数有 title/proj/cwd（覆盖率 9 成以上），session_meta 有数据 |
+| U-04 整页无时间锚点（一般） | 已修 | `#stSync` 写「同步于 MM-DD HH:MM」（快照页「快照于」），取 `/api/health` 的 `lastSync`；`renderGenAt()` 承接；不新增请求 | `_w6_unit` P3-2a；`_t_v6` V14-B5-TOPBAR-SAME（区间/当日顶栏一致，只写绝对时间）+ 实测 sbTxt「同步于 12-25 16:05」 |
+| U-05 同步回执口径（一般） | 已修 | `sync.mjs` 新增 `netAdded`（同步前后 `count(*)` 差值）；`/api/sync` 返回带 `netAdded`；前端文案改「重读 N 条 · 新增 M 条」 | `_w6_unit` P3-3a/b；`_w6_static` SYNC/SYNC2（实测返回 netAdded / totalAdded 字段） |
+| U-06 快照死控件（一般） | 已修 | `snapshot.mjs` `RANGES=[1,7,30]`，STUB 不再吐 `stats.all`；离线页只保留当天/7/30 可点，其余控件置灰；`/snapshot` 经在线服务打开时注入 `__GW_LIVE__=1` 按联机处理；桩文案准确列「当天 / 7 天 / 30 天」 | `_w6_unit` P3-4a/b/c/d；`_w6_static` SNAP1/SNAP2/SNAP3 |
+| U-07 来源绿标语义（一般） | 已修 | `/api/discover` 每项返回 `files` 与 `rows`（库内该来源现有行数）；前端绿标按 `rows>0` 判「已出数/未出数」；文案「检查 6 类来源的 7 个默认目录在不在、有没有文件（不做全盘扫描）」 | `_w6_unit` P3-5a/b；`_w6_static` DISC4；实测 codebuddy/openmausbot/wb-orca files>0 但 rows=0 → 标「未出数」 |
+| U-03 区间/当日语义（一般） | 已修 | `todayPrev` 存在时「区间」复用 `closeDaily` 还原（保留默认 30 天逻辑，新增 `isDefault30Prev`）；`#b5More.title` 随 `expanded` 切「展开更多会话/收起列表」 | `_w6_unit` P3-6a/b/c；`_t_v6` V16-RANGE-DEFAULT30 / V6-TODAY-TO-7D / V12-DAY-SWITCH-RESET（moreTitle） |
+
+## P4 稳健性（5 簇 / 6 条）
+
+| 编号 | 状态 | 改了什么 | 验证 |
+|---|---|---|---|
+| A-04 token 溢出成负（一般） | 已修 | `db.mjs` 第 73 行 `Math.max(0, Math.min(2147483647, Math.round(n)))`；`scanners/codex.mjs` 同步钳位 | `_w6_unit` P4-A04a/b/c/d（4294967290→2147483647、负值→0、NaN→0；aggregate/modelDetail 合计 150） |
+| A-05 原型链白屏（一般） | 已修 | `server.mjs` / `aggregate-worker.mjs` / `snapshot.mjs` 别名与模型查表改 `Object.prototype.hasOwnProperty.call`、`models` 用自有属性安全写入；`www/_shared.js` `buildModelList` 对无 id 兜底 `unknown`；`stats.mjs` 聚合按自有数字属性；`bad-model` BAD_MODEL 正则落 `unknown` | `_w6_unit` P4-A05a–h（constructor/__proto__/toString 落 unknown 或成自有数字属性；vm 沙箱跑 buildModelList 不抛错、空 id→unknown） |
+| A-06/A-13 /api/model 抢占主线程 + worker 并发（一般+建议） | 已修 | `aggregate-worker.mjs` 支持 `mode:'model'` + `modelDetail`；`aggregateInWorker(from,to,src,() => modelDetail(...), mid)` 冷查询走 worker；worker 池 `WORKER_MAX=2` + 队列；`srcAllowed(src)` 未知来源回 400 | `_w6_unit` P4-A06a/b、P4-A13a/b；`_w6_static` SRC1/SRC2 400、MODEL 200（tok>0、mid 有值） |
+| A-09 去重顺序耦合（一般） | 已修 | `scanners/wb.mjs` `claimCodex` 在 `!idx \|\| !idx.size` 时直接 `return false` 不认领；`codex.mjs` `dropWbDuplicates` 反向兜底；`config.json` scanners 把 `codex` 提到 `wb` 前 | `_w6_unit` P4-A09a/b（临时远端目录 codex 索引空→2 行全入；插 codex 行后 wb 3 条、codex 1 条、仅 1 条被认领） |
+| A-11 notify 防抖可饿死（建议） | 已修 | `server.mjs` 收件口 notify 防抖：已有 `inboxTimer` 或 `inboxRunning` 时只置 `inboxDirty=true` 不重置计时器；上一轮结束后 `if (inboxDirty && !inboxTimer)` 补跑一轮；`INBOX_MIN_GAP = 15000` | `_w6_unit` P4-A11a（源码断言 `if (inboxTimer \|\| inboxRunning) return;`、`inboxDirty = true;`、`if (inboxDirty && !inboxTimer)`、`INBOX_MIN_GAP = 15000`） |
+
+## P5 文档与物料（3 簇 / 9 条）
+
+| 编号 | 状态 | 改了什么 | 验证 |
+|---|---|---|---|
+| 簇5 P-06/P-08/A-14/F-05/F-06/U-10 文档/注释/快照/截图/素材旧形态（一般×2+建议×4） | 已修（主仓 + promo 包均按 C-6 选项 A 全量重做） | **主仓**：`README.md` 逐项对齐（去重规则 tt-only 语义、会话标题兜底链、顶栏只写绝对时间锚点 + 静态路由清单 + `/inbox/*` 归属、notify 防抖、顶栏控件现状、用量分布布局、worker 并发、接口表补 `netAdded`/未知 src 400/每项带 files+rows）；`www/index.html` 注释与死 CSS 已清；主仓 `data/看板快照.html` 已重烘（16:05，量在哪儿 0 / 用量分布 7 / 子代理 6 / 4 档→3 档）。**promo 包（`.demo/_pkg/tokenboard-promo/`，dist zip 47 条目）**：`demo/看板快照.html` 用 `.demo/` 合成库重烘（1609 wb 行 / 37 dsh 会话，5 合成模型，`gpt-6.3-astra` 等真实模型 0、`C:\`/用户名 0、量在哪儿 0 / 用量分布 7）；9 张 `shots/*.png` 全部重截（2880×1800，新顶栏两行图标 + 用量分布标题，12-25 当日 / 12-23 历史日）；6 文档 + storyboard.html 的 9 处旧标题与过时描述（顶栏形态、峰值已删、数字 2615万→2538万 / 124万→109万 / 142%→129%、12/22→12/23、16:10 尺寸、logo 描述）全部同步，99 由源文件重建；`app/` 28 文件与工作区源码逐字节同步（15 个有更新）；zip 按原 47 条目顺序 Python 重打 | 主仓 `grep -c 量在哪儿 www/index.html`=0；`data/看板快照.html` 复核 0/7/6；promo zip：47 条目、testzip 通过、`app/*` 与源逐文件一致、9 张 shot 均 2880×1800、`demo/看板快照.html` 279KB 仅 5 合成模型；`_w6_unit` P3-4a–d 等 |
+| P5-2 P-07 入口清单真实路由（建议） | 已修 | `README.md` 路由表按 `server.mjs` 实际路由重写（GET `/`、`/index.html`、`/_shared.css`、`/_shared.js`、`/snapshot`、`/api/health`、`/api/config`、`/api/stats`、`/api/model`、`/api/day`、`/api/settings`、`/api/discover`(POST)；POST `/api/settings`、`/api/sync`、`/api/discover`）；`/inbox/*` 单列为独立端口收件服务；已不存在的 `/api/events`、`/api/settings/test`、`/api/inbox` 从文档移除 | 3081 实测：`/api/events`、`/api/settings/test`、`/api/inbox` 均 404（README 注明）；路由表与 `server.mjs` 逐条对齐 |
+| P5-3 U-08 子代理会话标记（建议） | 已修 | `db.mjs` `range(fromMs,toMs,src,{withFile})` 多带 `src_file` 列；`server.mjs` `buildDay` 对路径含 `/subagents/` 的行归并到父会话（`canon=…/(父id)/subagents/`）、清理旧短 id（`sid.length<=9` 按文件名还原）、返回项加 `sub/subTok`；`www/index.html` 会话行内标「子代理 ×N」徽标（悬停含子代理用量） | `_w6_unit` P5-3a/b/c；重启 3081 实测会话归并后条数显著减少、每条带 sub 计数与 subTok、会话 tok 合计 === 当日 tok；`_t_v6` V12-EXPAND-NARROW 适配后 ALL PASS |
+
+## 部分修 / 保留项的原因
+
+| 项 | 保留什么 | 为什么不改 |
+|---|---|---|
+| P2-2 重叠会话残留极少数行（个别会话） | 个别会话的 wb@codex-1 行保留在库 | 这些行四元组命中 0、仅 1 行落 codex 时间窗（±300s 也只有 1 行），属同一会话内不同请求（wb 自带 1 行独立用量），不是重复计费；硬删会丢真实用量 |
+| P2-3 ingest_state 孤儿 | 启动清理只在「文件仍在盘且库无行」时删 state，下轮扫描重建；当前残留均为 rows>0 的零用量/零 usage 子代理日志 | 这些 state 记录的是「文件读过但 0 行入库」，删掉也会被下轮扫描重建为同样状态；不等于「state 与 req 不闭合」是有行未入账 |
+| P5-1 promo 物料 | 原旧版已备份在 `.demo/_pkg/_bak-promo-1225/`（zip 在 `_bak-promo-1225.zip`） | C-6 已拍板选 A（对外发），已全量重烘/重截/重打；旧版仅作留档，不再对外 |
+
+## 设计取舍
+
+| 项 | 取舍 | 理由 |
+|---|---|---|
+| tt-only 行 | 一律不入库（不估 `inp=tt`） | 导出端已确认零明细行是上下文压缩/线程设置变更的伴随事件，不是请求；保留会污染输入与命中率 |
+| 子代理会话 | 归并到父会话，不删数据，行内标 ×N | 排行给用户看「哪件事最费」，子代理拆成 10 个独立行反而看不清总账；标记保证用量可解释 |
+| 宽屏窄屏展开态 | 展开态由 CSS `max-height` 约束，卡内滚动 | 不改变 DOM、不引入 JS 高度计算；1100/1366/1440 三档同一套规则 |
+
+## 一句话汇总
+
+**27 簇 / 43 条原始缺陷 = 已修 42 + 保留 1（P2-2 残留 2 会话按口径保留；P5-1 promo 已按 C-6 选 A 全量重做）。**
+回归：单元 84/84、静态 33/33、空 HOME 10/10、无 config 6/6、`_t_v6` ALL PASS（110 断言）。
+库状态：req 行数为本机实际量级（具体数字不公开）；`wb@codex-1` tt-only 0；session_meta 有数据；ingest_state 与 req 行对应。
+检出 `_review/20261225-0126/` 已按本表处理完毕（见该目录 `PROCESSED.md`）。

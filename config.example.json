@@ -5,6 +5,7 @@
   },
   "db": "data/tokenboard.db",
   "dayRoll": "01:00",
+  "syncEveryMin": 180,
   "syncOnStart": true,
   "scanners": [
     "wb",
@@ -16,5 +17,12 @@
     "deepseek-v4.1-flash-1214": "deepseek-v4.1-flash",
     "deepseek-v4.1-flash@no-think": "deepseek-v4.1-flash"
   },
-  "scanPaths": {}
+  "scanPaths": {},
+  "inbox": {
+    "enabled": false,
+    "host": "127.0.0.1",
+    "port": 3082,
+    "dir": "data/inbox/codex",
+    "token": ""
+  }
 }

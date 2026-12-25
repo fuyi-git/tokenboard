@@ -10,6 +10,16 @@ _review/
 *.tmp
 *.log
 
+# 打包产物
+dist/
+
+# 投放脚本（内含跨机收件口用法，按机分发；本地副本绝不入库）
+tools/push-codex.cmd
+tools/push-codex.log
+tools/push-codex.log.old
+**/inbox-token
+.tokenboard/
+
 # 依赖与系统
 node_modules/
 .DS_Store

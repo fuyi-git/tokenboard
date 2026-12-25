@@ -43,7 +43,10 @@ export async function runSync(opts = {}) {
     const db = openDb(dbPath);
     const results = [];
     let totalAdded = 0;
+    let netAdded = 0;
     const failed = [];
+    let rowsBefore = 0;
+    try { rowsBefore = db.count('all').n || 0; } catch {}
 
     try {
       const names = opts.snapOnly ? [] : (cfg.scanners || ['wb', 'dsh']);
@@ -69,6 +72,9 @@ export async function runSync(opts = {}) {
           failed.push({ scanner: name, err: msg });
         }
       }
+      // P3-3（U-05）：扫描器是整文件重读（delFile+add），totalAdded 是「重读行数」不是净增；
+      // 同步前后 count(*) 的差值才是用户想知道的「新增」。
+      try { netAdded = (db.count('all').n || 0) - rowsBefore; } catch { netAdded = 0; }
     } finally {
       try { db.close(); } catch {}
     }
@@ -87,13 +93,13 @@ export async function runSync(opts = {}) {
     const ms = Date.now() - t0;
     const partial = failed.length > 0;
     const at = Date.now();
-    lastSync = { at, ok: !partial, partial, failed: failed.length, results, ms };
+    lastSync = { at, ok: !partial, partial, failed: failed.length, results, ms, netAdded };
     if (partial) {
-      log(`同步部分失败 · 入库 ${totalAdded} 条 · 失败来源 ${failed.length} 个（${failed.map(f => f.scanner).join(',')}）· ${ms}ms`);
-      return { ok: false, partial: true, failed: failed.length, failures: failed, ms, totalAdded, results };
+      log(`同步部分失败 · 重读 ${totalAdded} 条 · 新增 ${netAdded} 条 · 失败来源 ${failed.length} 个（${failed.map(f => f.scanner).join(',')}）· ${ms}ms`);
+      return { ok: false, partial: true, failed: failed.length, failures: failed, ms, totalAdded, netAdded, results };
     }
-    log(`同步完成 · 共入库 ${totalAdded} 条 · ${ms}ms`);
-    return { ok: true, partial: false, failed: 0, ms, totalAdded, results, at };
+    log(`同步完成 · 重读 ${totalAdded} 条 · 新增 ${netAdded} 条 · ${ms}ms`);
+    return { ok: true, partial: false, failed: 0, ms, totalAdded, netAdded, results, at };
   })();
 
   try { return await syncing; } finally { syncing = null; }
@@ -121,7 +127,18 @@ export function runSyncInWorker(opts = {}) {
     kill.unref();
     w.on('message', m => {
       if (m && m.type === 'log') log(...(m.args || []));
-      else if (m && m.type === 'done') done = m.result;
+      else if (m && m.type === 'done') {
+        done = m.result;
+        // P2-7：worker 里跑的同步在这里落地到 lastSync，getLastSync() 才有真实内容
+        // （以前只有主线程直接跑 runSync 才更新它，服务端全走 worker → 导出空转）
+        if (done && typeof done === 'object') {
+          lastSync = {
+            at: done.at || Date.now(), ok: !!done.ok, partial: !!done.partial,
+            failed: done.failed || 0, results: done.results || [], ms: done.ms || 0,
+            netAdded: done.netAdded || 0, totalAdded: done.totalAdded || 0
+          };
+        }
+      }
     });
     w.on('error', e => { log('同步 worker 出错：' + ((e && e.message) || e)); done = done || { ok: false, error: (e && e.message) || String(e) }; });
     w.on('exit', () => { clearTimeout(kill); workerRunning = null; resolve(done || { ok: false, error: 'worker 无结果退出' }); });

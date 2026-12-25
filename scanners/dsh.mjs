@@ -48,17 +48,30 @@ export function scan(db, opts = {}) {
   const dry = !!opts.dry;
   const log = opts.log || (() => {});
 
+  const explicit = Array.isArray(opts.paths) && opts.paths.length > 0;
   const dirs = pickDirs(opts, [SESS_DIR]);
   const paths = [];
+  let readErr = 0;
   for (const dir of dirs) {
+    // 目录本身不存在（新机器没装 / 没聊过 dsh）不是失败：跳过就好，不记 err
+    if (!fs.existsSync(dir)) { log('[dsh] 目录不存在，跳过：' + dir); continue; }
     try {
       for (const f of fs.readdirSync(dir)) if (f.endsWith('.json')) paths.push(path.join(dir, f));
     } catch (e) {
+      readErr++;
       log('[dsh] 会话缓存目录读不到：' + dir + '（' + e.message + '）');
     }
   }
   if (!paths.length) {
-    return { scanner: 'dsh', files: 0, used: 0, skipped: 0, tokIn: 0, tokOut: 0, tokCache: 0, err: 'no files' };
+    // 目录存在也读到了、只是里面没有 json（空会话缓存）→ 正常空结果；
+    // 只有「目录在、但读失败」才算这个来源真的出错。
+    // P2-6：用户显式在设置里配了路径却一个 json 都读不到（路径写错 / 盘没挂上）→ 记 err 进 failed，
+    //       不再静默报「同步成功」；没配路径、默认目录是空的仍是正常空结果。
+    const ret = { scanner: 'dsh', files: 0, used: 0, skipped: 0, tokIn: 0, tokOut: 0, tokCache: 0 };
+    if (readErr) ret.err = '会话缓存目录读不到';
+    else if (explicit) { ret.err = '配置路径下没有 json'; log('[dsh] 配置路径下没有会话 json：' + dirs.join(', ')); }
+    else log('[dsh] 目录里没有会话 json，跳过');
+    return ret;
   }
 
   let used = 0, skipped = 0, tokIn = 0, tokOut = 0, tokCache = 0;

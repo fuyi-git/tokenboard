@@ -88,10 +88,25 @@ export function normalizeSettings(body, cur = null) {
       const s = String(v || '').trim();
       if (ids.has(s) && !scanners.includes(s)) scanners.push(s);
     }
+    // P0-1：全部来源被停用 ＝ 要把所有历史行清掉（不可逆），必须提醒
+    if (!scanners.length) warnings.push('已停用全部来源：保存后所有历史用量会被清理（不可恢复）');
   } else {
     scanners = prev.scanners || CATALOG.map(c => c.id);
   }
-  return { scanPaths, scanners, warnings };
+  // 周期自动同步间隔（分钟）：body 里出现且是合法非负数才更新；0 = 关闭。
+  // 不出现保留原值；非法值忽略并回一条 warning。
+  // P0-4：只接受真正的数字或纯数字字符串——null / "" / [] / false / true 不再被 Number() 吞成 0 或 1
+  let syncEveryMin;
+  const hasEvery = body && Object.prototype.hasOwnProperty.call(body, 'syncEveryMin');
+  if (hasEvery) {
+    const raw = body.syncEveryMin;
+    let n = NaN;
+    if (typeof raw === 'number') n = raw;
+    else if (typeof raw === 'string' && raw.trim() !== '') n = Number(raw);
+    if (Number.isFinite(n) && n >= 0 && n <= 7 * 24 * 60) syncEveryMin = Math.round(n);
+    else warnings.push('自动同步间隔不合法（应为 0~10080 分钟），已保留原值');
+  }
+  return { scanPaths, scanners, syncEveryMin, warnings };
 }
 
 function expandForCheck(p) {

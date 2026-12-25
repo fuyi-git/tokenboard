@@ -35,6 +35,68 @@ function quant(sorted, p) {
 // 别名表在 config.json 的 modelAliases 里，调用方把「函数」传进来，聚合层不碰配置。
 const IDENTITY = v => v;
 
+// P4 A-06：/api/model 的单模型详情（原来在 server.mjs 主线程里同步算）。
+// 挪到这里后，server 回退路径与 aggregate-worker 走同一份实现。
+// P4 A-04：token 计数统一钳到 >=0；P4 A-05：别名查表用 hasOwnProperty。
+export function modelDetail(rows, fromMs, toMs, mid, aliasFn) {
+  const norm = typeof aliasFn === 'function' ? aliasFn : IDENTITY;
+  const midLow = String(mid || '').toLowerCase();
+  const sel = rows.filter(r => String(norm(r.model || '')).toLowerCase() === midLow);
+  const ok = r => r.status == null || (r.status >= 200 && r.status < 300);
+  let tot = 0, reqs = 0, fail = 0, rated = 0, inp = 0, out = 0, ch = 0, cost = 0;
+  const sizes = [], ss = new Set(), st = new Set();
+  const nn = v => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : 0; };
+  // 与 buildKeys 同为本地日期口径（toISOString 会按 UTC 少一天）
+  const dayKeys = [];
+  for (let t = fromMs; t < toMs && dayKeys.length < 400; t += 864e5) {
+    const dd = new Date(t);
+    dayKeys.push(dd.getFullYear() + '-' + String(dd.getMonth() + 1).padStart(2, '0') + '-' + String(dd.getDate()).padStart(2, '0'));
+  }
+  if (!dayKeys.length) {
+    const dd = new Date(toMs - 864e5);
+    dayKeys.push(dd.getFullYear() + '-' + String(dd.getMonth() + 1).padStart(2, '0') + '-' + String(dd.getDate()).padStart(2, '0'));
+  }
+  const daily = dayKeys.map(() => 0);
+  const di = new Map(dayKeys.map((k, i) => [k, i]));
+  for (const r of sel) {
+    const inT = nn(r.in_tok), outT = nn(r.out_tok), hitT = nn(r.cache_hit);
+    const tk = inT + outT;
+    if (r.status != null) rated++;
+    if (ok(r)) { reqs++; tot += tk; sizes.push(tk); inp += inT; out += outT; ch += hitT; cost += r.cost || 0; }
+    else fail++;
+    if (r.session) ss.add(r.session);
+    if (r.turn) st.add(r.turn);
+    const ix = di.get(r.day);
+    if (ix != null) daily[ix] += tk;
+  }
+  sizes.sort((a, b) => a - b);
+  const qv = p => (sizes.length ? sizes[Math.min(sizes.length - 1, Math.max(0, Math.round((sizes.length - 1) * p)))] : 0);
+  const hist = (() => {
+    if (!sizes.length) return [];
+    const lo = Math.log10(Math.max(1, sizes[0]));
+    const hi = Math.max(lo + 0.3, Math.log10(Math.max(10, sizes[sizes.length - 1])));
+    const n = 12, step = (hi - lo) / n;
+    const arr = Array.from({ length: n }, (_, i) => ({
+      from: Math.round(Math.pow(10, lo + i * step)),
+      to: Math.round(Math.pow(10, lo + (i + 1) * step)),
+      n: 0
+    }));
+    for (const v of sizes) {
+      let i = Math.floor((Math.log10(Math.max(1, v)) - lo) / step);
+      if (i < 0) i = 0; if (i >= n) i = n - 1;
+      arr[i].n++;
+    }
+    return arr;
+  })();
+  return {
+    id: mid, from: fromMs, to: toMs, days: dayKeys.length,
+    tok: tot, reqs, fail, rated, inp, out, hit: ch, cost,
+    sessN: ss.size, turnN: st.size,
+    p50: qv(0.5), p90: qv(0.9), hist,
+    daily, dayKeys
+  };
+}
+
 export function aggregate(rows, fromMs, toMs, opts = {}) {
   const norm = typeof opts.aliases === 'function' ? opts.aliases : IDENTITY;
   const keys = buildKeys(fromMs, toMs);
@@ -42,12 +104,14 @@ export function aggregate(rows, fromMs, toMs, opts = {}) {
   const byDay = {};
   // ss/st 是临时集合，循环结束后折成 sess/turn 两个数字
   // inp/out/ch 是逐日的输入 / 输出 / 缓存命中 token（2026-12-22 起）：逐日输入输出比折线要用
-  for (const k of keys) byDay[k] = { tot: 0, m: {}, ss: new Set(), st: new Set(), inp: 0, out: 0, ch: 0 };
+  for (const k of keys) byDay[k] = { tot: 0, m: Object.create(null), ss: new Set(), st: new Set(), inp: 0, out: 0, ch: 0 };
 
   const byModel = new Map();
   const sess = new Set();
   const turns = new Set();
   let tot = 0, inp = 0, out = 0, ch = 0, cost = 0, reqs = 0, failReqs = 0, rated = 0;
+  // P4 A-04：聚合层再钳一道（旧库里可能已有 `| 0` 截断留下的负行）——负数按 0、NaN 按 0，合计不会再被带负
+  const nn = v => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : 0; };
 
   // 日活矩阵：7 行（周一至周日）× 24 列（0-23 时），格子里放 token。
   // 这里只保留「星期几 × 几点」两维，刻意不带具体日期——这是隐私边界：
@@ -76,16 +140,20 @@ export function aggregate(rows, fromMs, toMs, opts = {}) {
     // 但不算进「有状态」的条数；失败数/成功率只在 rated>0 时才有意义（F-11）。
     const ok = r.status == null || (r.status >= 200 && r.status < 300);
     if (r.status != null) rated++;
-    const tk = r.in_tok + r.out_tok;
+    const inTok = nn(r.in_tok), outTok = nn(r.out_tok), hitTok = nn(r.cache_hit);
+    const tk = inTok + outTok;
     wdh[(dt.getDay() + 6) % 7][dt.getHours()] += tk;   // getDay(): 周日=0 → 转成周一=0
     if (hd) hd[day][dt.getHours()] += tk;
     let hArr = hourByDay.get(day);
     if (!hArr) { hArr = new Array(24).fill(0); hourByDay.set(day, hArr); }
     hArr[dt.getHours()] += tk;
     d.tot += tk;
-    d.inp += r.in_tok; d.out += r.out_tok; d.ch += r.cache_hit;
-    const mid = norm(r.model);
-    d.m[mid] = (Object.prototype.hasOwnProperty.call(d.m, mid) ? d.m[mid] : 0) + tk;
+    d.inp += inTok; d.out += outTok; d.ch += hitTok;
+    // P4 A-05：别名归一后的模型名若命中原型键（如 constructor / __proto__），
+    // 下游对象查表会拿到函数/原型（id 丢 → 前端 buildModelList 抛错白屏）；归到 'unknown'。
+    const midRaw = norm(r.model);
+    const mid = (typeof midRaw === 'string' && midRaw) ? midRaw : 'unknown';
+    d.m[mid] = (d.m[mid] || 0) + tk;
     if (r.session) d.ss.add(r.session);
     if (r.turn) d.st.add(r.turn);
 
@@ -94,15 +162,15 @@ export function aggregate(rows, fromMs, toMs, opts = {}) {
       m = { id: mid, tok: 0, reqs: 0, fail: 0, rated: 0, inp: 0, out: 0, ch: 0, cost: 0, sizes: [], daily: new Array(keys.length).fill(0), ss: new Set(), st: new Set() };
       byModel.set(mid, m);
     }
-    m.tok += tk; m.inp += r.in_tok; m.out += r.out_tok;
-    m.ch += r.cache_hit; m.cost += r.cost;
+    m.tok += tk; m.inp += inTok; m.out += outTok;
+    m.ch += hitTok; m.cost += r.cost;
     m.daily[dayIdx.get(day)] += tk;
     if (r.status != null) m.rated++;
     if (ok) { m.reqs++; m.sizes.push(tk); } else { m.fail++; }
     if (r.session) m.ss.add(r.session);
     if (r.turn) m.st.add(r.turn);
 
-    tot += tk; inp += r.in_tok; out += r.out_tok; ch += r.cache_hit; cost += r.cost;
+    tot += tk; inp += inTok; out += outTok; ch += hitTok; cost += r.cost;
     if (ok) reqs++; else failReqs++;
     if (r.session) sess.add(r.session);
     if (r.turn) turns.add(r.turn);

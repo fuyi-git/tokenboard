@@ -23,6 +23,7 @@
     "snapshot.mjs",
     "discover.mjs",
     "discover-worker.mjs",
+    "inbox.mjs",
     "scanners/",
     "www/",
     "config.example.json",

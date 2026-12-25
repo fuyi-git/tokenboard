@@ -67,26 +67,35 @@
      同名模型大小写不同（GLM-5.3 / glm-5.3）按小写归并成一张卡；
      P50/P90 没法跨记录合并，取用量最大那条的真实值，不估算。 */
   function buildModelList(A, CONF) {
-    var confMap = {}, confLow = {}, out = [], seenLow = {};
+    // P4 A-05：用 Object.create(null) 做查表字典 —— 'constructor' / '__proto__' 之类模型名
+    // 走 {} 查表会命中 Object.prototype 成员（函数/对象），下面 m.id.toLowerCase() 直接抛错、整页白屏；
+    // 且 m.id 缺失/非字符串时兜底成 'unknown'，不让一条脏模型名把卡片列表带崩。
+    var confMap = Object.create(null), confLow = Object.create(null), out = [], seenLow = Object.create(null);
+    var modelId = function (m) {
+      var s = (m && typeof m.id === 'string') ? m.id.trim() : '';
+      return s || 'unknown';
+    };
     ((CONF && CONF.models) || []).forEach(function (m) {
-      confMap[m.id] = m;
-      confLow[m.id.toLowerCase()] = m;
+      var id = modelId(m);
+      confMap[id] = m;
+      confLow[id.toLowerCase()] = m;
     });
     var n = A ? A.keys.length : 30, zero = [];
     for (var i = 0; i < n; i++) zero.push(0);
 
     if (A) {
-      var byLow = {}, order = [];
+      var byLow = Object.create(null), order = [];
       A.models.forEach(function (m) {
-        var k = m.id.toLowerCase();
+        var id = modelId(m);
+        var k = id.toLowerCase();
         if (!byLow[k]) {
-          byLow[k] = { id: m.id, tok: 0, reqs: 0, fail: 0, inp: 0, out: 0, ch: 0,
+          byLow[k] = { id: id, tok: 0, reqs: 0, fail: 0, inp: 0, out: 0, ch: 0,
             p50: 0, p90: 0, sessN: 0, turnN: 0, daily: zero.slice(), names: [], conf: null, hasUse: false, main: null };
           order.push(k);
         }
         var t = byLow[k];
-        t.names.push(m.id);
-        if (m.id > t.id) t.id = m.id;
+        t.names.push(id);
+        if (id > t.id) t.id = id;
         t.tok += m.tok || 0; t.reqs += m.reqs || 0; t.fail += m.fail || 0;
         t.inp += m.inp || 0; t.out += m.out || 0; t.ch += m.ch || 0;
         t.sessN += m.sessN || 0; t.turnN += m.turnN || 0;
@@ -106,9 +115,10 @@
     }
 
     ((CONF && CONF.models) || []).forEach(function (c) {
-      if (seenLow[c.id.toLowerCase()]) return;
-      out.push({ id: c.id, tok: 0, reqs: 0, fail: 0, inp: 0, out: 0, ch: 0, p50: 0, p90: 0,
-        sessN: 0, turnN: 0, daily: zero.slice(), conf: c, hasUse: false, names: [c.id] });
+      var id = modelId(c);
+      if (seenLow[id.toLowerCase()]) return;
+      out.push({ id: id, tok: 0, reqs: 0, fail: 0, inp: 0, out: 0, ch: 0, p50: 0, p90: 0,
+        sessN: 0, turnN: 0, daily: zero.slice(), conf: c, hasUse: false, names: [id] });
     });
 
     out.sort(function (a, b) {
