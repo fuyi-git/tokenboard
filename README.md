@@ -1,5 +1,7 @@
 # tokenboard · 本地 Token 用量看板
 
+https://github.com/user-attachments/assets/c144b8f1-0b10-4fc1-8563-6bfa21828489
+
 一个常驻本机的 Token 用量看板：把本机多种 AI harness 的 token 用量扫进本地 SQLite，起一个只绑
 `127.0.0.1` 的小服务，用一页便当格看板看区间用量、缓存命中、日活热力、模型构成和单日体检。
 零 npm 依赖，数据不出本机，不上传任何地方。
