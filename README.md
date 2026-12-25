@@ -6,6 +6,12 @@ https://github.com/user-attachments/assets/c144b8f1-0b10-4fc1-8563-6bfa21828489
 `127.0.0.1` 的小服务，用一页便当格看板看区间用量、缓存命中、日活热力、模型构成和单日体检。
 零 npm 依赖，数据不出本机，不上传任何地方。
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/agents-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/readme/agents-light.png">
+  <img alt="多 Agent 用量汇总示例。近 30 天 Codex 用量为 21.03 亿，WorkBuddy 为 15.81 亿，共 36.84 亿 Token。" src="./assets/readme/agents-dark.png" width="100%">
+</picture>
+
 ## 它能干什么
 
 - **扫**：多个来源适配器（每种 harness 对应一个适配器）。已验证的来源默认启用、开箱即用；
@@ -18,6 +24,12 @@ https://github.com/user-attachments/assets/c144b8f1-0b10-4fc1-8563-6bfa21828489
 - **设置**：页面右上角「设置」可检查本机已知来源、改扫描路径、增停来源、改自动同步间隔。
 - **多机**：另一台电脑的用量可经 Tailscale 收件口免密投递（`inbox` + 客户端推送脚本），不用共享文件或账号。
 - **离线快照**：`/snapshot` 把当前数据烘成单文件 HTML（`data/看板快照.html`），双击就能看。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/insights-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/readme/insights-light.png">
+  <img alt="近 30 天用量热力图与模型排行示例。Token 用量集中在下午，排名第一的模型占 34.7%。" src="./assets/readme/insights-dark.png" width="100%">
+</picture>
 
 ## 怎么用
 
