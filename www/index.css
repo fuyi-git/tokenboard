@@ -91,6 +91,13 @@
 .dbar-leg{display:flex;justify-content:space-between;font-size:10px;color:var(--faint);margin-top:5px}
 .dbar-leg b{font-weight:500;color:var(--sub)}
 .dhist svg{display:block;width:100%;height:96px}
+/* 区间用量柱状图（第二版方案 2）：峰值高亮 + 峰值标注，末日淡底块；风格与整体一致 */
+.dchart{position:relative;margin-top:12px}
+.dchart .bars{display:flex;align-items:flex-end;gap:2px;height:56px;margin-top:10px}
+.dchart .slot{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;position:relative}
+.dchart .slot.sel-bg::before{content:"";position:absolute;left:-3px;right:-3px;top:-4px;bottom:-4px;border-radius:5px;background:var(--bar-track)}
+.dchart .b{width:100%;border-radius:1.5px 1.5px 0 0;background:var(--accent);opacity:.26;min-height:2px}
+.dchart .b.today,.dchart .b.peak,.dchart .b.hot{opacity:1}
 .dhist .axis{display:flex;justify-content:space-between;font-size:9px;color:var(--faint);margin-top:2px;padding:0 2px}
 
 /* ===== 每日弹窗：左「今日体检单」卡 + 右 30 天堆叠图（点柱切天） ===== */
@@ -837,15 +844,18 @@ html.fit body.view-day{overflow:hidden}
 .b5-dm-big{display:flex;height:clamp(12px,calc(var(--dh)*.018),22px);border-radius:6px;overflow:hidden;gap:2px;flex:none}
 .b5-dm-big i{display:block;height:100%;min-width:2px}
 .b5-dm-rows{display:flex;flex-direction:column;margin-top:12px;flex:1;min-height:0;overflow:auto}
-.b5-dm-row{display:grid;grid-template-columns:24px minmax(0,1fr) 78px 54px 62px 72px;align-items:center;gap:10px;
+.b5-dm-row{display:grid;grid-template-columns:24px minmax(0,1fr) 78px 62px 112px;align-items:center;gap:10px;
   border-top:1px solid var(--hair);padding:clamp(4px,calc(var(--dh)*.08),9px) 0;font-size:12px}
 .b5-dm-row:first-child{border-top:0}
 .b5-dm-rk{font:600 10.5px/1 var(--mono);color:var(--faint);letter-spacing:.03em}
 .b5-dm-nm{display:flex;align-items:center;gap:7px;font:11.5px/1.35 var(--mono);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;letter-spacing:-.01em}
 .b5-dm-nm i{width:8px;height:8px;border-radius:2px;flex:none}
 .b5-dm-tok{text-align:right;font-weight:600;font-size:13px;color:var(--ink);white-space:nowrap}
-.b5-dm-pct{text-align:right;font-weight:600;font-size:11.5px;color:var(--accent);white-space:nowrap}
-.b5-dm-hit{text-align:right;font-weight:500;font-size:11px;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+.b5-dm-hit{display:flex;align-items:center;justify-content:flex-end;gap:5px;font-weight:500;font-size:11px;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+.b5-dm-hit svg{display:block;flex:none}
+.b5-dm-ctag{display:inline-flex;align-items:center;font-size:9px;line-height:1;padding:2px 5px;border-radius:4px;
+  border:1px solid var(--line);color:var(--faint);letter-spacing:.04em;white-space:nowrap;flex:none}
+.b5-dm-cp{font-variant-numeric:tabular-nums;color:var(--sub)}
 .b5-dm-req{text-align:right;font-size:10.5px;color:var(--faint);white-space:nowrap}
 
 /* ===== 桌面整页布局（设计画布 1440×810 基线；容器内用 fr/百分比伸缩）===== */
@@ -900,10 +910,12 @@ html.fit .b5-sval{font-size:clamp(22px,calc(var(--dw)*.019),46px)}
 html.fit .b5-hitc .b5-sval{font-size:clamp(19px,calc(var(--dw)*.017),34px)}
 html.fit .b5-hbars{height:clamp(56px,calc(var(--dh)*.135),176px)}
 html.fit .b5-stack .b5-mchart{min-height:clamp(80px,calc(var(--dh)*.1),220px)}
-html.fit .b5-dm-row{grid-template-columns:26px minmax(0,1fr) clamp(64px,calc(var(--dw)*.06),110px) clamp(46px,calc(var(--dw)*.04),70px) clamp(52px,calc(var(--dw)*.044),80px) clamp(62px,calc(var(--dw)*.055),96px);gap:clamp(8px,calc(var(--dw)*.01),16px);padding:clamp(5px,calc(var(--dh)*.01),12px) 0}
+html.fit .b5-dm-row{grid-template-columns:26px minmax(0,1fr) clamp(64px,calc(var(--dw)*.06),110px) clamp(52px,calc(var(--dw)*.044),80px) clamp(88px,calc(var(--dw)*.082),128px);gap:clamp(8px,calc(var(--dw)*.01),16px);padding:clamp(5px,calc(var(--dh)*.01),12px) 0}
 html.fit .b5-dm-nm{font-size:clamp(11px,calc(var(--dw)*.92),14px)}
 html.fit .b5-dm-tok{font-size:clamp(12.5px,calc(var(--dw)*.0105),17px)}
-html.fit .b5-dm-pct{font-size:clamp(11px,calc(var(--dw)*.95),14px)}
+html.fit .b5-dm-hit{font-size:clamp(10.5px,calc(var(--dw)*.88),13px);gap:clamp(4px,calc(var(--dw)*.4),7px)}
+html.fit .b5-dm-ctag{font-size:clamp(9px,calc(var(--dw)*.75),11px)}
+html.fit .b5-dm-hit svg{width:clamp(18px,calc(var(--dw)*.016),22px);height:auto}
 html.fit .b5-dm-req{font-size:clamp(10px,calc(var(--dw)*.85),12.5px)}
 
 /* --- 用量分布：单列铺满左半格，行高等分吃满卡片（展开时回到自然高度） --- */
@@ -915,7 +927,7 @@ html.fit .b5-srow{flex:1 1 auto;height:auto;min-height:clamp(30px,calc(var(--dh)
 @media (max-width:1220px){
   body.view-day{overflow:auto}
   .modal.day-modal{overflow:auto}
-  .b5-dm-row{grid-template-columns:26px minmax(0,1fr) 76px 50px 56px 62px;row-gap:2px}
+  .b5-dm-row{grid-template-columns:26px minmax(0,1fr) 76px 58px 102px;row-gap:2px}
   .b5-dm-rows{overflow:visible}
 }
 

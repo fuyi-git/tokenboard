@@ -565,11 +565,6 @@ function renderModels(){
   }).join('');
   list.innerHTML=html;
 
-  var hint=document.getElementById('modelHint');
-  if(hint){
-    var top5=0; used.slice(0,5).forEach(function(m){top5+=m.tok});
-    hint.textContent=used.length+' 个 · 前 5 占 '+(A.tot?top5/A.tot*100:0).toFixed(1)+'%';
-  }
   var btn=document.getElementById('mExpand'), txt=document.getElementById('mExpandTxt');
   if(rest>0||state.expand){
     btn.style.display='inline-flex';
@@ -767,16 +762,25 @@ function renderB5Day(box,D){
   box.innerHTML='<div class="b5-dm-big">'+big+'</div>'+
     '<div class="b5-dm-rows">'+rows+'</div>';
 }
+var HITR=8, HITC=2*Math.PI*HITR; // 缓存微圆环：r=8 → 周长 ≈ 50.27；刻度 90%（空环）→ 100%（满环）
+function hitRingSvg(hitPct){
+  var f=(hitPct==null)?0:Math.max(0,Math.min(1,(hitPct-90)/(100-90)));
+  var off=HITC*(1-f);
+  return '<svg width="20" height="20" viewBox="0 0 20 20">'+
+    '<circle cx="10" cy="10" r="'+HITR+'" fill="none" stroke="var(--bar-track)" stroke-width="2.4"/>'+
+    '<circle cx="10" cy="10" r="'+HITR+'" fill="none" stroke="var(--green)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="'+HITC.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 10 10)" opacity="'+(f>0?'.9':'0')+'"/>'+
+  '</svg>';
+}
 function dayModelRow(m,rank,p){
-  // 命中率 = 该模型 cache_hit / 输入 token（无输入数据时显示 —）
+  // 命中率 = 该模型 cache_hit / 输入 token（无输入数据时显示 —）；用量占比百分比列已删（第二版方案 2）
   var hitPct=(m.inp>0)?Math.max(0,Math.min(100,m.ch/m.inp*100)):null;
   return '<div class="b5-dm-row'+(m.rest?' rest':'')+'">'+
     '<span class="b5-dm-rk">'+(rank?String(rank).padStart(2,'0'):'··')+'</span>'+
     '<span class="b5-dm-nm"><i style="background:'+m.col+'"></i>'+esc(m.id)+'</span>'+
     '<span class="b5-dm-tok">'+fmt(m.tok)+'</span>'+
-    '<span class="b5-dm-pct">'+p.toFixed(1)+'%</span>'+
     '<span class="b5-dm-req">'+(m.reqs?nf(m.reqs)+' 次':'—')+'</span>'+
-    '<span class="b5-dm-hit">缓存：'+(hitPct==null?'—':hitPct.toFixed(1)+'%')+'</span>'+
+    '<span class="b5-dm-hit" title="缓存命中 '+(hitPct==null?'—':hitPct.toFixed(1)+'%')+'"><span class="b5-dm-ctag">缓存</span>'+hitRingSvg(hitPct)+
+      '<span class="b5-dm-cp">'+(hitPct==null?'—':hitPct.toFixed(1)+'%')+'</span></span>'+
   '</div>';
 }
 
@@ -890,7 +894,6 @@ function renderAll(){
     // 注意要放在上面几个渲染之后：它们会把 hitTile/sessTile/turnTile/ioTile/mgrid 重写掉
     var mt=document.getElementById('mgrid');
     if(mt)mt.innerHTML='<div class="dnote">还没有用量数据。点右上角「设置」检查本机来源，或先点「同步」。</div>';
-    var mh=document.getElementById('modelHint'); if(mh)mh.textContent='—';
     var we=document.getElementById('liveEmpty'); if(we)we.textContent='还没有数据。';
     var hb=document.getElementById('hitTile'); if(hb)hb.innerHTML='<div class="bt-ptop"><i></i>缓存命中率</div><div class="bt-h5big" style="color:var(--faint)">—</div>';
     var se=document.getElementById('sessTile'); if(se)se.innerHTML='<div class="bt-lab">会话</div><div class="bt-sval" style="color:var(--faint)">—</div>';
@@ -972,10 +975,11 @@ async function renderUse(id){
     var lo=Math.log10(Math.max(1,hist[0].from)), hi=Math.log10(Math.max(10,hist[n-1].to));
     var posOf=function(v){ if(!(v>0))return null; var x=(Math.log10(Math.max(1,v))-lo)/(hi-lo)*W; return Math.max(2,Math.min(W-2,x)); };
     var mean=d.reqs?d.tok/d.reqs:0;
-    [[d.p50,'P50','var(--amber)','end'], [mean,'均值','var(--accent)','start'], [d.p90,'P90','var(--red)','end']].forEach(function(it){
+    // 标注先挂在各自参考线上（字宽量不到，等进了 DOM 再按真实宽度重排避让，见 layoutHistMarks）
+    [[d.p50,'P50','var(--amber)'], [mean,'均值','var(--accent)'], [d.p90,'P90','var(--red)']].forEach(function(it){
       var x=posOf(it[0]); if(x==null)return;
       hs+='<line x1="'+x.toFixed(1)+'" y1="10" x2="'+x.toFixed(1)+'" y2="'+btm+'" stroke="'+it[2]+'" stroke-width="1" stroke-dasharray="2 2" opacity=".85"/>';
-      hs+='<text x="'+(x+(it[3]==='end'?-4:4)).toFixed(1)+'" y="8" font-size="8" fill="'+it[2]+'" text-anchor="'+it[3]+'">'+it[1]+'</text>';
+      hs+='<text class="hmark" data-x="'+x.toFixed(1)+'" x="'+x.toFixed(1)+'" y="9" font-size="8" fill="'+it[2]+'" text-anchor="start" style="paint-order:stroke" stroke="var(--card)" stroke-width="3" stroke-linejoin="round">'+it[1]+'</text>';
     });
     [0,Math.floor(n/2),n-1].forEach(function(i){
       hs+='<text x="'+(i*gap+gap/2).toFixed(1)+'" y="'+(H-4)+'" font-size="9" fill="var(--faint)" text-anchor="'+
@@ -992,8 +996,29 @@ async function renderUse(id){
       '</div>';
   }
 
+  // 区间用量柱状图（第二版方案 2）：逐日总量，峰值柱高亮，末日淡底块，悬停看当天
+  var dayBarHtml='';
+  var dv=d.daily||[];
+  if(dv.length){
+    var bmx=0, bmi=-1;
+    dv.forEach(function(v,i){ if(v>bmx){bmx=v;bmi=i;} });
+    var bs='';
+    for(var bi=0;bi<dv.length;bi++){
+      var bv=+dv[bi]||0;
+      var bh=bmx&&bv?Math.max(3,Math.round(bv/bmx*100)):0;
+      var bc='b'+(bv&&bv===bmx?' peak':'')+(bi===dv.length-1?' today':'');
+      var bk=(ks&&ks[bi])?ks[bi]:'';
+      bs+='<div class="slot'+(bi===dv.length-1?' sel-bg':'')+'" data-k="'+esc(bk)+'" data-v="'+esc(fmtS(bv))+'">'+
+        '<div class="'+bc+'" style="height:'+bh+'%"></div></div>';
+    }
+    // 天数多时（如「全部」100+ 天）固定 gap 会把柱子挤没：与堆叠图同一套自适应间距
+    var bgap=dv.length>90?'0.5px':dv.length>55?'1px':'2px';
+    dayBarHtml='<div class="dchart"><div class="bars" style="gap:'+bgap+'">'+bs+'</div></div>';
+  }
+
   var bigHtml='<div class="dhero-num">'+fmtU(d.tok)+'</div>'+
     '<div class="dhero-sub">'+esc(rangeLabel)+' · '+esc(fd)+' – '+esc(ld)+' · 共 '+(d.days||ks.length)+' 天</div>'+
+    dayBarHtml+
     '<div class="dshare"><div class="dshare-track"><div class="dshare-fill" style="width:'+share.toFixed(1)+'%"></div></div>'+
       '<span class="dshare-pct">占总用量 '+share.toFixed(1)+'%</span></div>'+
     '<div class="dkgrid">'+
@@ -1004,18 +1029,55 @@ async function renderUse(id){
     '</div>';
 
   var hitHtml='<div class="dsec">缓存命中率</div>'+
-    '<div class="dbignum"><span class="big">'+ce.toFixed(1)+'%</span><span class="cap">命中 '+fmtS(d.hit)+' / 输入 '+fmtS(d.inp)+'</span></div>'+
-    '<div class="dbar"><div class="on" style="width:'+ce.toFixed(1)+'%"></div><div class="off" style="width:'+(100-ce).toFixed(1)+'%"></div></div>'+
-    '<div class="dbar-leg"><span><b>命中</b> '+ce.toFixed(1)+'%</span><span><b>未命中（全价）</b> '+(100-ce).toFixed(1)+'%</span></div>';
+    '<div class="dbignum"><span class="big">'+ce.toFixed(1)+'%</span></div>'+
+    '<div class="dbar"><div class="on" style="width:'+ce.toFixed(1)+'%"></div><div class="off" style="width:'+(100-ce).toFixed(1)+'%"></div></div>';
 
   var inShare=d.inp&&(d.inp+d.out)?d.inp/(d.inp+d.out)*100:50;
   var outShare=100-inShare;
   var ioHtml='<div class="dsec">输入 / 输出比</div>'+
-    '<div class="dbignum"><span class="big">'+io+':1</span><span class="cap">'+fmtS(d.inp)+' 输入 → '+fmtS(d.out)+' 输出</span></div>'+
-    '<div class="dbar io"><div class="io-in" style="width:'+inShare.toFixed(1)+'%"></div><div class="io-out" style="width:'+Math.max(outShare,0.6).toFixed(1)+'%"></div></div>'+
-    '<div class="dbar-leg"><span><b>输入</b> '+inShare.toFixed(1)+'%</span><span><b>输出</b> '+outShare.toFixed(1)+'%</span></div>';
+    '<div class="dbignum"><span class="big">'+io+':1</span></div>'+
+    '<div class="dbar io"><div class="io-in" style="width:'+inShare.toFixed(1)+'%"></div><div class="io-out" style="width:'+Math.max(outShare,0.6).toFixed(1)+'%"></div></div>';
 
   drwBody.innerHTML=bigHtml+hitHtml+ioHtml+histHtml;
+  layoutHistMarks();
+  // 区间用量柱：悬停显示当天日期 + 用量（统一的自定义 tooltip，替掉原生 title）
+  if(drwBody.querySelectorAll){
+    Array.prototype.forEach.call(drwBody.querySelectorAll('.dchart .slot'),function(sl){
+      var bar=sl.querySelector('.b');
+      sl.addEventListener('mouseenter',function(ev){
+        if(bar)bar.classList.add('hot');
+        var k=sl.getAttribute('data-k')||'';
+        showTip(ev,'<div class="tt-h">'+esc(k.slice(5).replace('-','/'))+'</div>'+
+          '<div class="tt-big">'+esc(sl.getAttribute('data-v')||'—')+'</div>',sl);
+      });
+      sl.addEventListener('mousemove',function(ev){moveTip(ev);});
+      sl.addEventListener('mouseleave',function(){ if(bar)bar.classList.remove('hot'); hideTip(); });
+    });
+  }
+}
+
+// 直方图三条参考标注（P50 / 均值 / P90）的避让：按真实字宽量出来再排，
+// 先按 x 排序顺次右移让开前一个，再从右往左回推保证不出右边界。
+function layoutHistMarks(){
+  var svg=drwBody.querySelector('.dhist svg'); if(!svg) return;
+  var W=380;
+  var ts=[].slice.call(svg.querySelectorAll('.hmark'));
+  if(!ts.length) return;
+  ts.sort(function(a,b){return +(a.getAttribute('data-x'))-+(b.getAttribute('data-x'))});
+  var marks=ts.map(function(t){
+    var w=0; try{ w=t.getComputedTextLength(); }catch(e){ w=12; }
+    return {el:t, x:+t.getAttribute('data-x'), w:w||12};
+  });
+  marks.forEach(function(m,i){
+    m.l=Math.max(1, Math.min(W-1-m.w, m.x-m.w/2));
+    if(i) m.l=Math.max(m.l, marks[i-1].l+marks[i-1].w+4);
+  });
+  for(var i=marks.length-1;i>=0;i--){
+    var lim=(i===marks.length-1)?(W-1-marks[i].w):(marks[i+1].l-4-marks[i].w);
+    if(marks[i].l>lim) marks[i].l=lim;
+    if(marks[i].l<1) marks[i].l=1;
+  }
+  marks.forEach(function(m){ m.el.setAttribute('x', m.l.toFixed(1)); });
 }
 
 // ── 每日弹窗（点头号卡片打开）：左「今日体检单」卡 + 右 30 天堆叠图（点柱切天） ──
@@ -1577,7 +1639,7 @@ function applyZoom(z){
 })();
 
 // 第十四版：顶栏右下角的「地址 · 版本」小字已删（A1）；版本号仍挂在 window 上供排查/断言用。
-var PAGE_VER='1228e';
+var PAGE_VER='1229b';
 try{ window.__PAGE_VER__=PAGE_VER; }catch(e){}
 
 // P3-4：离线快照的「不支持」说明（各置灰控件共用一句；第二十六版起改为临时浮出的 .snap-tip 胶囊，6 秒后收）
