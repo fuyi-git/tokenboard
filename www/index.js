@@ -415,10 +415,10 @@ function drawHit5(A){
   var T2=T+Math.max(0,availH-rowH*sel.length);
 
   // 左右分组（第八版）：左组 = bar（悬浮数字叠在 bar 区里），向左对齐；右组 = 模型名，向右对齐
-  // 名字区宽度按最长名字量出来（封顶卡片宽度的一半），字号随之缩到整名能放下，实在放不下才省略号
-  var wMax=0; sel.forEach(function(m){var w=_txtW(m.id,9.4); if(w>wMax)wMax=w;});
-  var nameW=Math.max(46,Math.min(104,W*0.50));
-  var fsN=Math.max(7.0,Math.min(9.4,9.4*(nameW-4)/Math.max(1,wMax)));
+  // 第二版：字号固定 9.4px 不再按最长名字统一缩（之前一个长名会把 6 行全缩到 7px）；
+  // 名字区宽度固定为卡片宽度的 58%，放不下的长名字单独省略号截断，悬浮仍显示全名
+  var nameW=Math.max(46,Math.min(104,W*0.58));
+  var fsN=9.4;
   var x0=L, xEnd=Math.max(24,W-R-nameW), x1End=xEnd;
   var nameX=W-R;                                    // 模型名右对齐的锚点
 
@@ -1639,7 +1639,7 @@ function applyZoom(z){
 })();
 
 // 第十四版：顶栏右下角的「地址 · 版本」小字已删（A1）；版本号仍挂在 window 上供排查/断言用。
-var PAGE_VER='1229b';
+var PAGE_VER='1229d';
 try{ window.__PAGE_VER__=PAGE_VER; }catch(e){}
 
 // P3-4：离线快照的「不支持」说明（各置灰控件共用一句；第二十六版起改为临时浮出的 .snap-tip 胶囊，6 秒后收）
