@@ -15,7 +15,8 @@
   "modelAliases": {
     "deepseek-flash": "deepseek-v4.1-flash",
     "deepseek-v4.1-flash-1214": "deepseek-v4.1-flash",
-    "deepseek-v4.1-flash@no-think": "deepseek-v4.1-flash"
+    "deepseek-v4.1-flash@no-think": "deepseek-v4.1-flash",
+    "deepseek-v4.1-flash-free": "deepseek-v4.1-flash"
   },
   "scanPaths": {},
   "inbox": {
